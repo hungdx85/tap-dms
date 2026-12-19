@@ -1,0 +1,35 @@
+.dealers .summary { margin-top:5px;font-size:13px;color:#64748b }
+.dealers .summary b { color:#06745d;font-weight:500 }
+.dealers .initials { display:grid;place-items:center;flex:none;width:40px;height:40px;border-radius:50%;background:#e5edff;color:#2855cb;font-weight:650 }
+.dealers .initials.individual { background:#e8f8f2;color:#107663 }
+.dealers .initials.household_business { background:#f0eaff;color:#7450bc }
+.catalog.dealers .filters label { flex-basis:100%;max-width:100% }
+.catalog.dealers .filters select { flex:1;min-width:130px;max-width:100% }
+.catalog.dealers .filters label input { padding-left:38px }
+.catalog.dealers .filters label svg { pointer-events:none }
+.dealers .identity { min-width:178px }
+.dealer-dialog .future { display:flex;gap:10px;flex-wrap:wrap;margin-top:20px }
+.dealer-dialog .future div { flex:1;min-width:125px;padding:12px;border-radius:9px;background:#f3f6fb }
+.dealer-dialog small { display:block;color:#64748b }
+.dealer-dialog .warning { color:#83450a;background:#fff6de }
+@media(max-width:600px){
+  .catalog.dealers .filters select { flex-basis:42%;min-width:0 }
+  .catalog.dealers .filters label { min-width:0 }
+  .dealers .catalog-head { gap:16px }
+}
+
+.dealers .demo-tag { margin-left:7px;padding:2px 6px;border-radius:5px;font-size:10px;letter-spacing:.02em;background:#eef2fa;color:#50668d }
+.dealer-dialog .demo-note { margin-bottom:18px;padding:10px 14px;border-radius:8px;background:#eef4ff;color:#365c9e;font-size:13px }
+.dealers .dealer-phone { font-variant-numeric:tabular-nums;white-space:nowrap }
+.dealers .clear-filter { display:grid;place-items:center;min-height:36px;width:32px;color:#446082 }
+.dealer-dialog dd { margin-top:3px }
+.dealer-dialog h3 { color:#304a72 }
+.dealer-dialog .fields select { min-width:0 }
+.dealer-dialog .fields label { min-width:0 }
+@media (max-width:600px) {
+  .dealers .dealer-phone { white-space:normal }
+  .dealers .identity { min-width:0 }
+  .dealers .buttons { width:100% }
+  .dealers .buttons button { flex:1 }
+  .dealers .records footer .buttons { width:auto }
+}
