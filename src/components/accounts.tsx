@@ -5,13 +5,20 @@ import { Dialog, DropdownMenu } from "radix-ui";
 import { Check, ChevronDown, LogOut, UserPlus, X } from "lucide-react";
 import LoginForm from "@/app/login/form";
 import { accountAction } from "@/lib/account-action";
-import { roles, type Preview } from "@/lib/preview";
+import { roles, type Account, type Preview } from "@/lib/preview";
+
+const displayNames = { admin: "Quản trị viên", manager: "Quản lý", sales: "Nhân viên" };
+
+function accountName({name, role}: Account) {
+  return name === roles[role] + " TAP" ? displayNames[role] : name;
+}
 
 export function Accounts({preview}:{preview:Preview}) {
   const [adding,setAdding]=useState(false);
   const [busy,setBusy]=useState(false);
   const [error,setError]=useState("");
-  const { version, accounts, id, role, name } = preview;
+  const { version, accounts, id, role } = preview;
+  const name = accountName(preview);
   useEffect(()=>{
     let live=true;
     const channel=new BroadcastChannel("tap-accounts");
@@ -51,20 +58,20 @@ export function Accounts({preview}:{preview:Preview}) {
   return <>
     <DropdownMenu.Root>
       <DropdownMenu.Trigger disabled={busy} className="account" aria-label={"Tài khoản "+name}>
-        <span className="avatar">{roles[role].split(" ").map(w=>w[0]).join("")}</span>
+        <span className="avatar">{displayNames[role].split(" ").map(w=>w[0]).join("").toUpperCase()}</span>
         <span className="hidden max-w-44 text-left sm:block"><strong className="block truncate">{name}</strong>
-          <small className="block text-slate-500">{roles[role]}</small></span><ChevronDown size={15}/>
+          {name!==displayNames[role]&&<small className="block text-slate-500">{displayNames[role]}</small>}</span><ChevronDown size={15}/>
       </DropdownMenu.Trigger>
       <DropdownMenu.Portal><DropdownMenu.Content align="end" sideOffset={10} className="account-panel">
         <DropdownMenu.Label className="p-2 text-xs font-semibold text-slate-500">Tài khoản trên thiết bị này</DropdownMenu.Label>
         {accounts.map(a=><div className="flex items-center" key={a.id}>
           <DropdownMenu.Item disabled={a.id===id} onSelect={()=>change("switch",a.id)}
             className={row+" min-w-0 flex-1 "+(a.id===id?"bg-blue-50 text-blue-700":"")}>
-            <span className="min-w-0 flex-1"><strong className="block truncate">{a.name}</strong>
-              <small className="block truncate">{roles[a.role]} · {a.email}</small></span>
+            <span className="min-w-0 flex-1"><strong className="block truncate">{accountName(a)}</strong>
+              <small className="block truncate">{accountName(a)!==displayNames[a.role]&&displayNames[a.role]+" · "}{a.email}</small></span>
             {a.id===id&&<Check size={16} aria-label="Đang dùng"/>}
           </DropdownMenu.Item>
-          {a.id!==id&&<DropdownMenu.Item className={row} aria-label={"Gỡ "+a.name} title="Gỡ tài khoản khỏi thiết bị" onSelect={()=>change("remove",a.id)}><X size={16}/></DropdownMenu.Item>}
+          {a.id!==id&&<DropdownMenu.Item className={row} aria-label={"Gỡ "+accountName(a)} title="Gỡ tài khoản khỏi thiết bị" onSelect={()=>change("remove",a.id)}><X size={16}/></DropdownMenu.Item>}
         </div>)}
         {accounts.length<3&&<DropdownMenu.Item className={row+" text-blue-700"} onSelect={()=>setAdding(true)}><UserPlus size={16}/>Thêm tài khoản</DropdownMenu.Item>}
         <DropdownMenu.Separator className="my-2 h-px bg-slate-100"/>
