@@ -41,7 +41,7 @@ export function Prices({data,manager,run,item}:{item?:List}&Props){
         <label>Ghi chú<input name="notes" defaultValue={item?.notes??""}/></label>
       </div>
       <label className="inline-check"><input type="checkbox" name="active" defaultChecked={item?.is_active??true}/>Đang áp dụng</label>
-      <h3>Mức giá chưa VAT · VND</h3>
+      <h3>Đơn giá chưa bao gồm VAT (VND)</h3>
       {manager&&<Products data={data} add={add}/>}
       {tiers.map((t,i)=>{
         const p=data.products.find(p=>p.id===t.product_id);
@@ -51,8 +51,8 @@ export function Prices({data,manager,run,item}:{item?:List}&Props){
             onChange={e=>setTiers(tiers.map((x,k)=>k===i?{...x,min_quantity:+e.target.value}:x))}/></label>
           <label>Đơn giá<input required type="number" min={0} max={999999999999999} value={t.unit_price}
             onChange={e=>setTiers(tiers.map((x,k)=>k===i?{...x,unit_price:+e.target.value}:x))}/></label>
-          {manager&&<div className="buttons"><button type="button" onClick={()=>add(t.product_id)}>+ Mức</button>
-            <button type="button" title="Gỡ mức" onClick={()=>setTiers(tiers.filter(x=>x!==t))}><Trash2 size={17}/></button></div>}
+          {manager&&<div className="buttons"><button type="button" onClick={()=>add(t.product_id)}>+ Thêm mức giá</button>
+            <button type="button" title="Xóa mức giá" onClick={()=>setTiers(tiers.filter(x=>x!==t))}><Trash2 size={17}/></button></div>}
         </div>;
       })}
     </fieldset>
@@ -73,10 +73,10 @@ export function Simulator({data}:Props){
     try{
       const result=await lookup(buyer,id,Number(fd.get("qty")),String(fd.get("date")));
       setPrice(result??undefined);setMsg(result?"":"Không có mức giá hợp lệ.");
-    }catch{setMsg("Không thể tra cứu.");}
+    }catch{setMsg("Không thể tra cứu giá. Vui lòng thử lại.");}
   }}>
     <h2>Tra cứu giá bán sỉ</h2>
-    <p>Ưu tiên đại lý → nhóm → bán sỉ. Chọn mức số lượng cao nhất đủ điều kiện, ngày bắt đầu mới nhất rồi mã bảng tăng dần.</p>
+    <p>Giá riêng của đại lý được ưu tiên trước giá nhóm và giá bán sỉ. Trong cùng phạm vi, hệ thống chọn mốc số lượng cao nhất mà đơn hàng đáp ứng. Nếu trùng mốc, hệ thống ưu tiên bảng giá có ngày bắt đầu gần nhất, sau đó xét mã bảng giá theo thứ tự tăng dần.</p>
     <div className="fields">
       <Buyer data={data} value={buyer} change={setBuyer}/>
       <label>Sản phẩm<select required value={id} onChange={e=>setId(e.target.value)}><option value="">Chọn sản phẩm</option>
@@ -85,7 +85,7 @@ export function Simulator({data}:Props){
       <label>Ngày áp dụng<input required name="date" type="date" defaultValue={today()}/></label>
     </div>
     <Button className="primary">Tra giá</Button>
-    {price&&<div className="notice"><strong>{money(price.system_price)} chưa VAT</strong> · {scopes[price.scope_type]} · {price.price_code} · từ {price.min_quantity}</div>}
+    {price&&<div className="notice"><strong>{money(price.system_price)} chưa bao gồm VAT</strong> · {scopes[price.scope_type]} · {price.price_code} · từ {price.min_quantity}</div>}
     {msg&&<p role="status">{msg}</p>}
   </form>;
 }
@@ -95,9 +95,9 @@ export function PriceImport({data,run}:Props){
   const [message,setMessage]=useState("");
   return <section className="panel paper">
     <h2>Nhập bảng giá mới</h2>
-    <p>Tối đa 500 dòng. Dùng standard (trống mã đối tượng), dealer_group (mã nhóm) hoặc dealer (mã đại lý). Nhập ngày dạng văn bản YYYY-MM-DD, trạng thái 1 hoặc 0, giá nguyên chưa VAT. Không ghi đè mã đã có.</p>
-    <Button variant="outline" onClick={()=>download(data).catch(()=>setMessage("Không tải được mẫu."))}>Tải mẫu .xlsx</Button>
-    <input aria-label="Tệp giá" type="file" accept=".xlsx" disabled={message==="Đang đọc…"} onChange={async e=>{
+    <p>Mỗi lần nhập tối đa 500 dòng. Với giá bán sỉ (standard), để trống mã đối tượng. Với giá nhóm (dealer_group) hoặc giá riêng (dealer), nhập mã nhóm hoặc mã đại lý tương ứng. Nhập ngày ở dạng văn bản YYYY-MM-DD, trạng thái là 1 hoặc 0 và đơn giá chưa bao gồm VAT là số nguyên. Hệ thống không ghi đè bảng giá đã có.</p>
+    <Button variant="outline" onClick={()=>download(data).catch(()=>setMessage("Không thể tải tệp mẫu."))}>Tải mẫu .xlsx</Button>
+    <input aria-label="Tệp bảng giá" type="file" accept=".xlsx" disabled={message==="Đang đọc…"} onChange={async e=>{
       const file=e.target.files?.[0];setPreview(undefined);if(!file)return;
       setMessage("Đang đọc…");
       try{setPreview(await read(file,data));setMessage("");}catch(err){setMessage(err instanceof Error?err.message:"Tệp không hợp lệ.");}

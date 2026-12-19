@@ -17,7 +17,7 @@ export function GroupForm({item,save}:{item?:Group;save:Save}){
     void save(async()=>{
       const row={code:String(form.get("code")).trim().toUpperCase(),name:String(form.get("name")).trim(),
         description:String(form.get("description")).trim(),is_active:form.has("is_active")};
-      if(!row.name||!/^[A-Z0-9_-]{1,32}$/.test(row.code))throw Error("Nhập tên và mã nhóm gồm chữ, số, gạch ngang hoặc gạch dưới.");
+      if(!row.name||!/^[A-Z0-9_-]{1,32}$/.test(row.code))throw Error("Vui lòng nhập tên nhóm và mã nhóm. Mã nhóm gồm 1–32 ký tự, chỉ dùng chữ cái A–Z, chữ số, dấu gạch ngang hoặc gạch dưới.");
       const db=createClient().from("dealer_groups");
       const result=await (item?db.update(row).eq("id",item.id):db.insert(row)).select("id").single();
       check(result.error);
@@ -73,7 +73,7 @@ export function DealerForm({data,item,save}:Props){
     <div className="fields">
       {item?<label>Mã đại lý<input readOnly value={item.code}/></label>:
         <label>Cấp mã<select value={manual?"manual":"auto"} onChange={e=>setManual(e.target.value==="manual")}>
-          <option value="auto">Tự động · DL-xxxxx khi lưu</option><option value="manual">Nhập thủ công</option>
+          <option value="auto">Tự tạo khi lưu (DL-xxxxx)</option><option value="manual">Nhập thủ công</option>
         </select></label>}
       {manual&&field("code","Mã đại lý",true)}
       {field("name","Tên đại lý",true)}
@@ -95,17 +95,17 @@ export function DealerForm({data,item,save}:Props){
       <label>Điện thoại<input type="tel" value={phone} onChange={e=>setPhone(e.target.value)}/></label>
       {field("email","Email",false,"email")}
       {field("address","Địa chỉ",true)}
-      <label>Tỉnh / thành phố *
+      <label>Tỉnh, thành phố *
         <select name="province" required value={province} onChange={event=>{
           setProvince(event.target.value);
           setWard("");
         }}>
-          <option value="">Chọn tỉnh / thành phố</option>
+          <option value="">Chọn tỉnh hoặc thành phố</option>
           {item?.province&&!provinces.includes(item.province)&&<option>{item.province}</option>}
           {provinces.map(p=><option key={p} value={p}>{provinceLabel(p)}</option>)}
         </select>
       </label>
-      <label>Phường / xã / đặc khu
+      <label>Phường, xã, đặc khu
         <input name="ward" list="ward-options" value={ward} onChange={e=>setWard(e.target.value)}
           placeholder="Nhập tên đơn vị hành chính"/>
         <datalist id="ward-options">
@@ -113,7 +113,7 @@ export function DealerForm({data,item,save}:Props){
         </datalist>
       </label>
     </div>
-    {!!warnings.length&&<p role="status" className="warning">{warnings.join(" · ")} với đại lý khác. Hãy kiểm tra trước khi lưu.</p>}
+    {!!warnings.length&&<p role="status" className="warning">{warnings.join(" · ")} với đại lý khác. Vui lòng kiểm tra lại trước khi lưu.</p>}
     <h3>Nhân viên phụ trách</h3>
     <div className="fields"><label className="wide">Nhân viên kinh doanh *<select name="sales_rep_id" required defaultValue={item?.sales_rep_id??(reps.length===1?reps[0].id:"")}>
       <option value="">Chọn nhân viên</option>{reps.map(r=><option key={r.id} value={r.id}>{r.full_name}</option>)}
@@ -131,15 +131,15 @@ export function Detail({data,item:d,edit}:{data:DirectoryData;item:Dealer;edit? 
     ["Mã đại lý",d.code],["Trạng thái",status(d.is_active)],["Loại đại lý",typeLabel(d.dealer_type)],
     ["Nhóm",data.groups.find(g=>g.id===d.dealer_group_id)?.name],["Tên pháp lý",d.legal_name],["Mã số thuế",d.tax_code],
     ["Người liên hệ",d.contact_name],["Điện thoại",d.phone],["Email",d.email],["Địa chỉ",d.address],
-    ["Phường / xã / đặc khu",d.ward],["Tỉnh / thành phố",provinceLabel(d.province)],["Nhân viên phụ trách",data.reps.find(r=>r.id===d.sales_rep_id)?.full_name],
+    ["Phường, xã, đặc khu",d.ward],["Tỉnh, thành phố",provinceLabel(d.province)],["Nhân viên phụ trách",data.reps.find(r=>r.id===d.sales_rep_id)?.full_name],
     ["Hạn mức",d.credit_limit===null?null:d.credit_limit.toLocaleString("vi-VN")+" ₫"],
     ["Thời hạn thanh toán",d.payment_term_days===null?null:d.payment_term_days+" ngày"],["Ghi chú",d.notes],
     ["Ngày tạo",new Date(d.created_at).toLocaleString("vi-VN")],["Cập nhật",new Date(d.updated_at).toLocaleString("vi-VN")]
   ];
   return <>
-    {isDemo(d)&&<p className="demo-note">Đại lý mô phỏng · Không sử dụng thông tin này để liên hệ.</p>}
+    {isDemo(d)&&<p className="demo-note">Đây là dữ liệu minh họa. Vui lòng không liên hệ theo thông tin này.</p>}
     <dl className="fields">{rows.map(([k,v])=><div key={k}><dt>{k}</dt><dd className="whitespace-pre-line">{v||"—"}</dd></div>)}</dl>
-    <div className="future">{["Lịch sử đơn hàng","Công nợ","Chính sách giá"].map(t=><div key={t}>{t}<small>Chưa triển khai</small></div>)}</div>
+    <div className="future">{["Lịch sử đơn hàng","Công nợ","Chính sách giá"].map(t=><div key={t}>{t}<small>Chưa có trong phiên bản này</small></div>)}</div>
     {edit&&<footer><Button className="primary" onClick={edit}><Pencil/>Chỉnh sửa</Button></footer>}
   </>;
 }

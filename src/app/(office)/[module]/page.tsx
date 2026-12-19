@@ -30,9 +30,9 @@ export default async function ModulePage({params}:PageProps<"/[module]">) {
     <h1>{current.name}</h1>
     <section className="panel mt-6 flex min-h-80 flex-col items-center justify-center gap-4 text-center">
       <Construction size={38} className="text-blue-600"/>
-      <h2>Đang phát triển</h2>
-      <p className="text-slate-500">Phân hệ {current.name} sẽ có trong phiên bản sau.</p>
-      <Button variant="outline" asChild><Link href="/"><ArrowLeft/>Về tổng quan</Link></Button>
+      <h2>Tính năng đang phát triển</h2>
+      <p className="text-slate-500">Bạn chưa thể sử dụng mục {current.name} trong phiên bản này.</p>
+      <Button variant="outline" asChild><Link href="/"><ArrowLeft/>Quay lại trang tổng quan</Link></Button>
     </section>
   </OfficePage>;
 }

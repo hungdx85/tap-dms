@@ -12,7 +12,7 @@ export function createClient() {
       async fetch(input, init) {
         const request = new Request(input, init);
         const target = new URL(request.url);
-        if (!version || target.origin !== new URL(url).origin) throw Error("Phiên không hợp lệ.");
+        if (!version || target.origin !== new URL(url).origin) throw Error("Phiên đăng nhập không hợp lệ. Vui lòng đăng nhập lại.");
         // Signed PUT bypasses the function payload limit. No user bearer or app cookie.
         if (request.method === "PUT" && target.pathname.startsWith("/storage/v1/object/upload/sign/product-images/") && target.searchParams.has("token")) {
           return fetch(request,{credentials:"omit",redirect:"error",cache:"no-store"});
@@ -29,7 +29,7 @@ export function createClient() {
         });
         if (result.headers.has("x-tap-expired")) {
           window.location.reload();
-          throw Error("Phiên đã thay đổi.");
+          throw Error("Phiên đăng nhập đã thay đổi. Vui lòng tải lại trang.");
         }
         return result;
       },
@@ -39,7 +39,7 @@ export function createClient() {
 
 export async function reloadPanel<K extends Panel>(panel:K):Promise<PanelData<K>>{
   const version=document.querySelector<HTMLElement>("[data-preview]")?.dataset.preview;
-  if(!version)throw Error("Thiếu phiên.");
+  if(!version)throw Error("Không tìm thấy phiên đăng nhập. Vui lòng đăng nhập lại.");
   const response=await fetch("/auth/panel",{
     method:"POST",cache:"no-store",headers:{"content-type":"application/json","x-tap-version":version},
     body:JSON.stringify({panel})

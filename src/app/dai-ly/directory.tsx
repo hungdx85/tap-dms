@@ -27,7 +27,7 @@ export default function Directory({initial,editable,admin}:{initial:DirectoryDat
   const [notice,setNotice]=useState("");
   const [busy,setBusy]=useState(false);
 
-  if(!data)return <section className="panel" role="status">{error||"Đang tải đại lý…"} {error&&<Button onClick={()=>location.reload()}>Thử lại</Button>}</section>;
+  if(!data)return <section className="panel" role="status">{error||"Đang tải danh sách đại lý…"} {error&&<Button onClick={()=>location.reload()}>Thử lại</Button>}</section>;
 
   function open(next?:Modal){if(next&&!editable&&next.kind!=="view")return;setError("");setNotice("");setModal(next)}
   function change(next:Partial<typeof empty>){setFilter({...filter,...next});setPage(1)}
@@ -38,7 +38,7 @@ export default function Directory({initial,editable,admin}:{initial:DirectoryDat
       const result=await task();
       setModal(undefined);setNotice(result);
       try {setData(await load());setPage(1);}
-      catch {setError("Thay đổi đã lưu. Tải lại trang để cập nhật danh sách.");}
+      catch {setError("Đã lưu thay đổi. Vui lòng tải lại trang để cập nhật danh sách.");}
     }catch(e){setError(e instanceof Error?e.message:"Không lưu được dữ liệu.");}
     finally{setBusy(false);}
   };
@@ -73,12 +73,12 @@ export default function Directory({initial,editable,admin}:{initial:DirectoryDat
     return <tr key={d.id}>
       <td><button className="identity" onClick={()=>open({kind:"view",id:d.id})}>
         <span className={"initials "+d.dealer_type}>{initials}</span>
-        <span><strong>{d.name}</strong><small>{d.code}{isDemo(d)&&<span className="demo-tag">Demo</span>}</small></span>
+        <span><strong>{d.name}</strong><small>{d.code}{isDemo(d)&&<span className="demo-tag">Minh họa</span>}</small></span>
       </button></td>
       <td data-label="Loại">{typeLabel(d.dealer_type)}</td>
       <td data-label="Nhóm">{data?.groups.find(g=>g.id===d.dealer_group_id)?.name??"—"}</td>
       <td className="dealer-phone" data-label="Điện thoại">{d.phone||"—"}</td>
-      <td data-label="Tỉnh thành">{d.province}</td>
+      <td data-label="Tỉnh, thành phố">{d.province}</td>
       <td data-label="Phụ trách">{data?.reps.find(r=>r.id===d.sales_rep_id)?.full_name}</td>
       <td><span className={"flag "+(d.is_active?"on":"")}>{status(d.is_active)}</span></td>
       <td>{actions(d.id,d.is_active)}</td>
@@ -90,7 +90,7 @@ export default function Directory({initial,editable,admin}:{initial:DirectoryDat
       <div className="buttons">
         {dealers&&<>
           {editable&&<Button variant="outline" onClick={()=>open({kind:"import"})}><Upload/>Nhập Excel</Button>}
-          <Button variant="outline" disabled={!rows.length} onClick={()=>download(data,rows).catch(()=>setError("Không xuất được tệp Excel."))}><Download/>Xuất Excel</Button>
+          <Button variant="outline" disabled={!rows.length} onClick={()=>download(data,rows).catch(()=>setError("Không thể xuất tệp Excel."))}><Download/>Xuất Excel</Button>
         </>}
         {editable&&<Button className="primary" onClick={()=>open({kind:"edit"})}><Plus/>Thêm {label}</Button>}
       </div>
@@ -103,19 +103,19 @@ export default function Directory({initial,editable,admin}:{initial:DirectoryDat
     {!modal&&error&&<p role="alert">{error}</p>}
     <section className="panel records">
       <div className="filters">
-        <label><Search size={17}/><input aria-label="Tìm kiếm" placeholder={dealers?"Tìm mã, tên, điện thoại, mã số thuế…":"Tìm mã hoặc tên…"} value={filter.q} onChange={e=>change({q:e.target.value})}/></label>
+        <label><Search size={17}/><input aria-label="Tìm kiếm" placeholder={dealers?"Tìm theo mã, tên, số điện thoại hoặc mã số thuế…":"Tìm theo mã hoặc tên…"} value={filter.q} onChange={e=>change({q:e.target.value})}/></label>
 
         {dealers&&<>
-          {select("kind","Tất cả loại",types)}
-          {select("group","Tất cả nhóm",[["none","Chưa phân nhóm"],...data.groups.map(g=>[g.id,g.name])])}
-          {select("province","Tỉnh / thành phố",[...new Set([...provinces,...data.dealers.map(d=>d.province)])].map(v=>[v,provinceLabel(v)]))}
+          {select("kind","Tất cả các loại",types)}
+          {select("group","Tất cả các nhóm",[["none","Chưa phân nhóm"],...data.groups.map(g=>[g.id,g.name])])}
+          {select("province","Tỉnh, thành phố",[...new Set([...provinces,...data.dealers.map(d=>d.province)])].map(v=>[v,provinceLabel(v)]))}
           {select("rep","Tất cả nhân viên",data.reps.map(r=>[r.id,r.full_name]))}
           {select("active","Tất cả trạng thái",[["true",status(true)],["false",status(false)]])}
         </>}
         {Object.values(filter).some(Boolean)&&<button className="clear-filter" title="Xóa bộ lọc" onClick={()=>change(empty)}><X size={18}/></button>}
       </div>
       <div className="overflow-x-auto">
-        {dealers?<table><thead><tr>{["Đại lý / Mã","Loại","Nhóm","Điện thoại","Tỉnh thành","Phụ trách","Trạng thái","Thao tác"].map(k=><th key={k}>{k}</th>)}</tr></thead>
+        {dealers?<table><thead><tr>{["Đại lý / Mã","Loại","Nhóm","Điện thoại","Tỉnh, thành phố","Phụ trách","Trạng thái","Thao tác"].map(k=><th key={k}>{k}</th>)}</tr></thead>
           <tbody>{rows.slice(start,start+10).map(dealerRow)}</tbody>
         </table>:<table>
           <thead><tr><th>Tên {label}</th><th>Mã</th><th>Mô tả</th><th>Đại lý</th><th>Trạng thái</th><th>Thao tác</th></tr></thead>
@@ -170,7 +170,7 @@ export default function Directory({initial,editable,admin}:{initial:DirectoryDat
 type LinkState={enabled:boolean;active:boolean;email:string};
 async function access(id:string,op:string,uid=""){
   const {data,error}=await createClient().rpc("dealer_access",{op,payload:{id,uid}});
-  if(error)throw Error(error.code==="P0001"?error.message:"Không thể xác minh quyền hoặc UID.");
+  if(error)throw Error(error.code==="P0001"?error.message:"Không thể xác minh quyền truy cập hoặc mã tài khoản (UID).");
   return data as LinkState|null;
 }
 function Access({id}:{id:string}){
@@ -188,7 +188,7 @@ function Access({id}:{id:string}){
   return <section className="mb-4 rounded-xl border bg-blue-50 p-4">
     <strong>Cổng đại lý</strong>
     {account?<p>{account.email} · {!account.enabled?"Đã thu hồi":account.active?"Đang hoạt động":"Đại lý ngừng hoạt động"}</p>:
-      account===null?<input className="my-2 w-full rounded border bg-white p-2" placeholder="UID Supabase Auth đã xác minh" value={uid} onChange={e=>setUid(e.target.value.trim())}/>:null}
+      account===null?<input className="my-2 w-full rounded border bg-white p-2" placeholder="Mã tài khoản (UID) đã xác minh trên Supabase Auth" value={uid} onChange={e=>setUid(e.target.value.trim())}/>:null}
     {account!==undefined&&<Button type="button" disabled={busy||(!account&&!uid)} onClick={async()=>{
       if(!confirm(label+" cho đại lý này?"))return;
       setBusy(true);setError("");

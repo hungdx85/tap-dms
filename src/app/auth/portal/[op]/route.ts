@@ -3,7 +3,7 @@ import { credentials, exclusive, findVault, independentClient, lifetime, registe
 import { dealerCookie, dealerSession, dealerVault } from "@/lib/supabase/portal";
 
 const headers={"Cache-Control":"private, no-store","X-Content-Type-Options":"nosniff"};
-const deny=(status=403,message="Phiên không hợp lệ.")=>NextResponse.json({message},{status,headers});
+const deny=(status=403,message="Phiên đăng nhập không hợp lệ. Vui lòng đăng nhập lại.")=>NextResponse.json({message},{status,headers});
 
 export async function GET(req:NextRequest,ctx:RouteContext<"/auth/portal/[op]">){
   const path=req.nextUrl.searchParams.get("path")??"";
@@ -33,11 +33,11 @@ export async function POST(req:NextRequest,ctx:RouteContext<"/auth/portal/[op]">
     if(op==="login"){
       if(typeof body.email!=="string"||typeof body.password!=="string")return deny();
       const {data}=await independentClient().auth.signInWithPassword({email:body.email.trim(),password:body.password});
-      if(!data.session)return deny(401,"Sai thông tin hoặc chưa có quyền truy cập.");
+      if(!data.session)return deny(401,"Thông tin đăng nhập không chính xác hoặc tài khoản chưa có quyền truy cập Cổng đại lý.");
       const entry=credentials(data.session);
       if(!(await independentClient(entry.access).rpc("portal_identity")).data){
         await revoke(entry);
-        return deny(401,"Sai thông tin hoặc chưa có quyền truy cập.");
+        return deny(401,"Thông tin đăng nhập không chính xác hoặc tài khoản chưa có quyền truy cập Cổng đại lý.");
       }
       if(handle)await exclusive(handle,async v=>{
         if(v.entries.length===1){await revoke(v.entries[0]);v.entries=[];}
@@ -56,7 +56,7 @@ export async function POST(req:NextRequest,ctx:RouteContext<"/auth/portal/[op]">
     if(!session||version!==session.version)return deny();
     if(op==="status")return NextResponse.json(true,{headers});
     const {data,error,status}=await session.client.rpc("portal_action",{op,payload:body});
-    if(error)return deny(status===401||status===403||error.code==="42501"?403:409,error.code==="P0001"?error.message:"Không thể lưu. Vui lòng tải lại.");
+    if(error)return deny(status===401||status===403||error.code==="42501"?403:409,error.code==="P0001"?error.message:"Không thể lưu thay đổi. Vui lòng tải lại trang.");
     if((await findVault(session.handle))?.version!==version)return deny();
     return NextResponse.json(data,{headers});
   }catch{return deny(503,"Không thể kết nối. Vui lòng thử lại.");}

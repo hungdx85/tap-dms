@@ -13,14 +13,14 @@ export default function Login(){
       const res=await fetch("/auth/portal/login",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(Object.fromEntries(new FormData(e.currentTarget)))});
       if(res.ok){leavePortal("/portal",true);return;}
       setError((await res.json()).message);
-    }catch{setError("Kiểm tra kết nối và thử lại.");}
+    }catch{setError("Không thể kết nối. Vui lòng thử lại.");}
     setBusy(false);
   }}>
-    <Brand/><h1>Cổng đại lý</h1><p>Đăng nhập bằng tài khoản TAP cấp.</p>
-    <label>Email<input name="email" type="email" autoComplete="username" required/></label>
+    <Brand/><h1>Cổng đại lý</h1><p>Sử dụng tài khoản đại lý do Thiên An Phú cấp.</p>
+    <label>Địa chỉ email<input name="email" type="email" autoComplete="username" required/></label>
     <label>Mật khẩu<input name="password" type="password" autoComplete="current-password" required/></label>
     {error&&<p role="alert">{error}</p>}
-    <button disabled={busy} className="buy">{busy?"Đang xác minh…":"Đăng nhập"}</button>
+    <button disabled={busy} className="buy">{busy?"Đang đăng nhập…":"Đăng nhập"}</button>
     <small>{company.name} · {company.phone}</small>
   </form></main>;
 }

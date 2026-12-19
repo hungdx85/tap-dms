@@ -140,7 +140,7 @@ export function GalleryEditor({entries,setEntries}:{entries:Entry[];setEntries:(
         <button type="button" title="Ảnh chính" aria-pressed={e.primary} onClick={()=>setEntries(entries.map(x=>({...x,primary:x.path===e.path})))}><Star size={17} fill={e.primary?"#fbbf24":"none"}/></button>
         <button type="button" title="Sang trái" disabled={!i} onClick={()=>move(i,i-1)}><ArrowLeft size={16}/></button>
         <button type="button" title="Sang phải" disabled={i===entries.length-1} onClick={()=>move(i,i+1)}><ArrowRight size={16}/></button>
-        <button type="button" title="Bỏ ảnh" onClick={()=>{
+        <button type="button" title="Gỡ ảnh" onClick={()=>{
           const list=entries.filter(x=>x!==e);
           if(e.primary&&list.length)list[0]={...list[0],primary:true};
           setEntries(list);
@@ -163,12 +163,12 @@ export async function saveGallery(id:string,entries:Entry[],old:Photo[]) {
       uploaded.push(paths[i]);
     }
     const {error}=await createClient().rpc("save_product_gallery",{item:id,paths,cover});
-    if(error && !error.code) return "Chưa xác nhận được ảnh. Kiểm tra lại album trước khi thử lại.";
+    if(error && !error.code) return "Chưa thể xác nhận ảnh đã lưu. Vui lòng kiểm tra danh sách ảnh trước khi thử lại.";
     check(error);
   }catch {
-    if(uploaded.length && (await bucket().remove(uploaded)).error)return "Lỗi lưu và dọn ảnh. Cần kiểm tra Storage.";
-    return "Không thể lưu album. Mở Sửa để thử lại.";
+    if(uploaded.length && (await bucket().remove(uploaded)).error)return "Không thể lưu hoặc xóa ảnh. Vui lòng kiểm tra kho lưu trữ.";
+    return "Không thể lưu ảnh. Chọn “Chỉnh sửa” để thử lại.";
   }
   const removed=old.map(p=>p.object_path).filter(p=>!paths.includes(p));
-  if(removed.length && (await bucket().remove(removed)).error)return "Đã lưu album nhưng chưa dọn hết ảnh cũ.";
+  if(removed.length && (await bucket().remove(removed)).error)return "Đã lưu ảnh mới nhưng chưa thể xóa hết ảnh cũ.";
 }

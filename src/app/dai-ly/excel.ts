@@ -20,7 +20,7 @@ export async function download(data:DirectoryData,rows?:Dealer[]){
 }
 
 export function validate(rows:unknown[][],data:DirectoryData){
-  if(!rows.length||headers.some((h,i)=>rows[0][i]!==h))throw Error("Sai tiêu đề. Hãy dùng tệp mẫu đại lý.");
+  if(!rows.length||headers.some((h,i)=>rows[0][i]!==h))throw Error("Tiêu đề cột không đúng. Vui lòng dùng tệp mẫu nhập đại lý.");
   if(rows.length>501)throw Error("Tối đa 500 dòng mỗi lần.");
   const seen=new Set(data.dealers.map(d=>d.code));
   const count=new Map<string,number>();
@@ -37,14 +37,14 @@ export function validate(rows:unknown[][],data:DirectoryData){
       credit_limit:credit?Number(credit):null,payment_term_days:days?Number(days):null,notes,is_active:state!==status(false)
     };
     const errors=errorsFor(draft);
-    if(province&&!draft.province)errors.push("Tỉnh / thành phố không thuộc danh mục 34 địa phương");
+    if(province&&!draft.province)errors.push("Tên tỉnh hoặc thành phố không có trong danh sách 34 tỉnh, thành phố");
     if(!code)errors.push("Thiếu mã đại lý");
     if(seen.has(code))errors.push("Mã đã tồn tại");
-    if((count.get(code)??0)>1)errors.push("Mã trùng trong tệp");
-    if(group&&!groupRow)errors.push("Nhóm không hợp lệ hoặc đã ngừng");
+    if((count.get(code)??0)>1)errors.push("Mã đại lý bị trùng trong tệp");
+    if(group&&!groupRow)errors.push("Nhóm đại lý không hợp lệ hoặc đã ngừng hoạt động");
     if(state&&![status(true),status(false)].includes(state))errors.push("Trạng thái không hợp lệ");
-    if([0,6,8].some(i=>rows[index+1][i]!=null&&typeof rows[index+1][i]!=="string"))errors.push("Đặt mã, MST và điện thoại ở dạng văn bản");
-    if([credit,days].some(v=>v&&!/^\d+$/.test(v)))errors.push("Chỉ nhập chữ số cho hạn mức và số ngày");
+    if([0,6,8].some(i=>rows[index+1][i]!=null&&typeof rows[index+1][i]!=="string"))errors.push("Định dạng mã, mã số thuế và số điện thoại dưới dạng văn bản");
+    if([credit,days].some(v=>v&&!/^\d+$/.test(v)))errors.push("Hạn mức và số ngày chỉ được chứa chữ số");
     return [{row:index+2,draft,errors}];
   });
   if(!result.length)throw Error("Tệp không có dữ liệu.");

@@ -15,7 +15,7 @@ export function DocumentLibrary({area,documents}:Props) {
   return <section className="doc-library">
     <div className="doc-heading">
       <div><h1>{area==="portal"?"Hướng dẫn sử dụng":"Trợ giúp & Tài liệu"}</h1>
-        <p>Chọn tài liệu để đọc trực tuyến hoặc lưu bản PDF về thiết bị.</p></div>
+        <p>Chọn tài liệu để đọc trực tuyến hoặc tải bản PDF về máy.</p></div>
       <span><BookOpen size={17}/>{documents.length} tài liệu</span>
     </div>
     <Dialog.Root open={!!selected} onOpenChange={open=>{if(!open){setSelected(null);setExpanded(false)}}}>

@@ -24,7 +24,7 @@ export function DirectoryForm({kind,item,categories,save}:{kind:"categories"|"br
     const form=new FormData(event.currentTarget);
     void save(async()=>{
       const row={name:get(form,"name"),code:get(form,"code").toUpperCase(),description:get(form,"description"),is_active:form.has("is_active")};
-      if(!row.name||!/^[A-Z0-9]{1,24}$/.test(row.code))throw Error("Nhập tên và mã gồm 1–24 chữ cái A–Z hoặc chữ số.");
+      if(!row.name||!/^[A-Z0-9]{1,24}$/.test(row.code))throw Error("Vui lòng nhập tên và mã. Mã gồm 1–24 ký tự, chỉ dùng chữ cái A–Z và chữ số.");
       const id=item?.id??crypto.randomUUID();
       let path:string|null=null;
       if(file){
@@ -41,12 +41,12 @@ export function DirectoryForm({kind,item,categories,save}:{kind:"categories"|"br
       const result=await request.select("id").single();
       if(result.error && path && result.error.code){
         const cleanup=await bucket().remove([path]);
-        if(cleanup.error)throw Error("Không lưu được dữ liệu và chưa dọn được ảnh mới.");
+        if(cleanup.error)throw Error("Không thể lưu dữ liệu hoặc xóa ảnh vừa tải lên.");
       }
       check(result.error);
       if(file!==undefined && oldPath){
         const removed=await bucket().remove([oldPath]).catch(()=>null);
-        if(!removed||removed.error)return "Đã lưu nhưng chưa dọn được ảnh cũ trên Storage.";
+        if(!removed||removed.error)return "Đã lưu thay đổi nhưng chưa thể xóa ảnh cũ khỏi kho lưu trữ.";
       }
       return "Đã lưu "+row.name;
     });
@@ -120,12 +120,12 @@ export function ProductForm({data,item,save}:{data:CatalogData;item?:Product;sav
         part_number:get(form,"part_number"),barcode:get(form,"barcode"),origin:get(form,"origin"),
         warranty_months:Number(get(form,"warranty_months")),description:get(form,"description"),
         specifications:Object.fromEntries(specs.map(([k,v])=>[k.trim(),v.trim()])),is_active:form.has("is_active")};
-      if(!values.name||!values.unit||!cat||!brand||manual&&!sku)throw Error("Nhập đủ các trường bắt buộc.");
-      if(specs.some(([k,v])=>!k.trim()||!v.trim())||Object.keys(values.specifications).length!==specs.length)throw Error("Thông số cần đủ tên và giá trị, không trùng tên.");
+      if(!values.name||!values.unit||!cat||!brand||manual&&!sku)throw Error("Vui lòng điền đầy đủ các trường bắt buộc.");
+      if(specs.some(([k,v])=>!k.trim()||!v.trim())||Object.keys(values.specifications).length!==specs.length)throw Error("Mỗi thông số cần có tên và giá trị. Tên thông số không được trùng nhau.");
       const db=createClient().from("products");
       const result=await (item?db.update(values).eq("id",item.id):db.insert({...values,sku:manual?sku:""})).select("id,sku").single();
       if(result.error){check(result.error);throw Error("Không lưu được sản phẩm.");}
-      const warning=await saveGallery(result.data.id,photos,old).catch(()=>"Kiểm tra lại ảnh do mất kết nối.");
+      const warning=await saveGallery(result.data.id,photos,old).catch(()=>"Kết nối bị gián đoạn. Vui lòng kiểm tra lại ảnh sản phẩm.");
       return "Đã lưu "+result.data.sku+". "+(warning??"");
     });
   }}>
@@ -140,9 +140,9 @@ export function ProductForm({data,item,save}:{data:CatalogData;item?:Product;sav
       {!item&&<label>Cấp SKU<select value={manual?"manual":"auto"} onChange={e=>setManual(e.target.value==="manual")}>
         <option value="auto">Tự động</option><option value="manual">Nhập thủ công</option>
       </select></label>}
-      <label>{item?"SKU · Không thể sửa":manual?"SKU *":"SKU tạm tính · Chốt khi lưu"}
+      <label>{item?"SKU · Không thể sửa":manual?"SKU *":"SKU dự kiến · Xác định khi lưu"}
         {manual?<input key="manual" name="sku" required/>:<input key="fixed" readOnly value={item?.sku??preview}/>}</label>
-      {([["model","Model"],["part_number","Part number"],["barcode","Barcode"],["unit","Đơn vị *"],["origin","Xuất xứ"]] as const).map(([key,label])=>
+      {([["model","Mã mẫu"],["part_number","Mã sản phẩm của hãng (P/N)"],["barcode","Mã vạch"],["unit","Đơn vị *"],["origin","Xuất xứ"]] as const).map(([key,label])=>
         <label key={key}>{label}<input name={key} defaultValue={item?.[key]??(key==="unit"?"Chiếc":"")} required={key==="unit"}/></label>)}
       <label>Bảo hành (tháng) *<input name="warranty_months" type="number" min={0} max={2147483647} required defaultValue={item?.warranty_months??0}/></label>
       <label className="wide">Mô tả<textarea name="description" defaultValue={item?.description}/></label>
@@ -154,7 +154,7 @@ export function ProductForm({data,item,save}:{data:CatalogData;item?:Product;sav
       <button title="Xóa thông số" type="button" onClick={()=>setSpecs(specs.filter((_,k)=>i!==k))}><X size={17}/></button>
     </div>)}
     <Button type="button" variant="outline" onClick={()=>setSpecs([...specs,["",""]])}><Plus/>Thêm thông số</Button>
-    <h3>Hình ảnh · Chọn ngôi sao để đặt ảnh chính</h3>
+    <h3>Hình ảnh · Chọn biểu tượng ngôi sao để đặt ảnh chính</h3>
     {!photos.length&&<div className="identity mb-3"><Thumbnail path={category?.image_path} code={category?.code}/>Ảnh minh họa mặc định theo danh mục</div>}
     <GalleryEditor entries={photos} setEntries={setPhotos}/>
     <Footer active={item?.is_active}/>
