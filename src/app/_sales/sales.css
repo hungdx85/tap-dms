@@ -1,0 +1,67 @@
+.sales {color:#172943}
+.sales fieldset,.sales .fields>* {min-width:0}
+.sales .sales-bar,.sales .buttons,.sales .inline-check {display:flex;align-items:center;flex-wrap:wrap;gap:10px}
+.sales .sales-bar {justify-content:space-between}
+.sales small {display:block;color:#60718a;font-size:12px;margin-top:4px}
+.sales p {margin:12px 0;color:#536681;line-height:1.65}
+.sales button:not([data-slot]):not([aria-pressed]),.sales a {color:#2157cb;font-weight:600}
+.sales .catalog-tabs button {min-height:42px}
+.sales .paper {padding:24px;margin-top:18px}
+.sales h3 {font-weight:650;margin:22px 0 12px;font-size:16px}
+.sales .fields,.sales .tier,.sales .metrics5,.sales .totals {display:grid;gap:16px;margin:18px 0;grid-template-columns:repeat(auto-fit,minmax(min(205px,100%),1fr))}
+.sales .metrics5 {grid-template-columns:repeat(3,1fr)}
+.sales .metrics5 .panel {color:#60718a;font-weight:500;padding:16px 20px}
+.sales .metrics5 strong {display:block;font-size:24px;color:#193362;margin-top:5px}
+.sales .stage {display:inline-block;background:#edf2fa;color:#486284;font-size:12px;line-height:1.45;padding:4px 10px;border-radius:15px;white-space:nowrap}
+.sales .stage:is(.approved,.accepted,.active,.confirmed) {background:#dff7ee;color:#067357}
+.sales .stage:is(.pending,.pending_price_approval,.sent) {background:#fff2d5;color:#975411}
+.sales .stage:is(.cancelled,.expired,.rejected) {background:#fff0ed;color:#a33a29}
+.sales .filters input {flex:1;min-width:150px}
+.sales label {font-size:13px;font-weight:600;color:#50617a}
+.sales label :is(input:not([type=checkbox]),select,textarea) {display:block;margin-top:6px}
+.sales .tier {grid-template-columns:2fr 1fr 1fr 1fr;align-items:center;padding:12px 0;border-bottom:1px solid #e2eafa}
+.sales .picker {position:relative;margin-block:16px}
+.sales .picker>svg {position:absolute;top:12px;left:12px;color:#627790}
+.sales .picker input:not([type=checkbox]) {padding-left:38px}
+.sales .picker>div {position:absolute;z-index:4;width:100%;max-height:245px;overflow:auto;background:white;border:1px solid #dae3f1;border-radius:10px;box-shadow:0 10px 30px #10244418;padding:6px}
+.sales .picker button {display:block;padding:9px;width:100%;text-align:left}
+.sales .picker button:hover {background:#edf4ff}
+.sales .sale-line {border:1px solid #dce6ef;border-radius:12px;margin-block:14px;padding:16px}
+.sales .sale-line .sales-bar:last-child {font-size:13px}
+.sales .totals {padding:16px;background:#f0f5ff;border-radius:10px}
+.sales .totals b {display:block;font-size:18px;color:#204caa}
+.sales .letter {border-bottom:2px solid #1e52ca;padding-bottom:12px;margin-bottom:18px}
+.sales .document table {margin-top:18px}
+.sales .document td {white-space:nowrap}
+.sales .document td:first-child {white-space:normal;min-width:160px}
+.sales details,.sales .paper>.buttons,.sales .paper>input {margin-top:14px}
+.sales .paper summary {cursor:pointer;font-weight:600}
+@media(max-width:720px){
+  .sales .metrics5 {gap:6px}
+  .sales .metrics5 .panel {font-size:12px;padding:10px}
+  .sales .tier {grid-template-columns:1fr 1fr}
+  .sales .paper {padding:15px}
+  .sales .filters select {flex-basis:100%}
+  .sales .fields {grid-template-columns:1fr}
+  .sales .buttons {gap:8px}
+}
+@media print {
+  body:has(.sales) {background:white}
+  .workspace:has(.sales) {display:block}
+  .workspace:has(.sales) :is(.side,.topbar,.internal,[role=alert]),.sales:not(.printing) {display:none!important}
+  .workspace:has(.sales) .content,.sales .document {margin:0;padding:0;border:0;box-shadow:none}
+  .sales .document :is(th,td) {padding:6px 3px;font-size:10px}
+  .sales .document .overflow-x-auto {overflow:visible}
+  .sales .document tr,.sales .totals {break-inside:avoid}
+}
+
+.sales .filters select {max-width:220px}
+.sales .filters input:not([type=checkbox]) {width:auto;min-width:0;flex:1 1 260px}
+.sales fieldset:disabled .tier input {opacity:1;color:#19365a}
+.sales .document h2 {font-size:22px}
+.sales .sale-line .sales-bar button {color:#365c94}
+@media(max-width:720px){
+  .sales .filters select {max-width:100%}
+  .sales .sales-bar .buttons {gap:8px}
+  .sales .metrics5 .panel {min-width:0}
+}
