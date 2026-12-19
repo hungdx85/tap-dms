@@ -41,7 +41,7 @@ export default function Sales({initial,route,account}:{initial:Data;route:"bang-
     try{
       const id=await action(op,payload);
       const updated=await reloadPanel(route).catch(()=>null);
-      if(!updated){setData(undefined);setError("Đã ghi dữ liệu. Tải lại để xem kết quả.");return;}
+      if(!updated){setData(undefined);setError("Đã lưu thay đổi. Vui lòng tải lại trang để xem kết quả.");return;}
       setData(updated);
       if(op==="convert"){
         const number=updated.orders.find(o=>o.id===id)?.number;
@@ -50,7 +50,7 @@ export default function Sales({initial,route,account}:{initial:Data;route:"bang-
         open(pricing?"list":"view",String(id));setNotice(message);
       }else setNotice(message);
       setQuery("");setPage(1);setFilter("");
-    }catch(e){setError(e instanceof Error?e.message:"Không thực hiện được.");}
+    }catch(e){setError(e instanceof Error?e.message:"Không thể hoàn tất thao tác. Vui lòng thử lại.");}
     finally{setBusy(false);}
   };
   const props={data,manager,run,uid:account.id};
@@ -92,17 +92,17 @@ export default function Sales({initial,route,account}:{initial:Data;route:"bang-
             .map(([name,value])=><div className="panel" key={name}>{name}<strong>{value}</strong></div>)}
         </div>
         {!quote&&!pricing&&<Button variant="outline" className="mb-3" onClick={()=>{setFilter(filter==="pending_sales"?"":"pending_sales");setQuery("");setPage(1)}}>
-          {filter==="pending_sales"?"Xem tất cả":"Đơn online chờ xác nhận · "+docs.filter(d=>d.status==="pending_sales").length}
+          {filter==="pending_sales"?"Xem tất cả":"Đơn trực tuyến chờ xác nhận · "+docs.filter(d=>d.status==="pending_sales").length}
         </Button>}
         <section className="panel records">
           <div className="filters">
-            <input aria-label="Tìm kiếm" placeholder={pricing?"Tìm mã, tên bảng, đối tượng…":"Tìm số chứng từ, đại lý, liên hệ…"} value={query} onChange={e=>{setQuery(e.target.value);setPage(1)}}/>
+            <input aria-label="Tìm kiếm" placeholder={pricing?"Tìm theo mã, tên bảng giá hoặc đối tượng…":"Tìm theo số chứng từ, đại lý hoặc người liên hệ…"} value={query} onChange={e=>{setQuery(e.target.value);setPage(1)}}/>
             <select aria-label="Bộ lọc" value={filter} onChange={e=>{setFilter(e.target.value);setPage(1)}}>
               <option value="">Tất cả</option>{options.map(k=><option value={k} key={k}>{scopes[k]??statuses[k]}</option>)}
             </select>
           </div>
           <div className="overflow-x-auto"><table><thead><tr>
-            {(pricing?["Tên bảng / Mã","Phạm vi","Đối tượng","Hiệu lực","Trạng thái",""]:["Số / Ngày","Đại lý","Tổng gồm VAT","Duyệt giá","Trạng thái",""]).map(t=><th key={t}>{t}</th>)}
+            {(pricing?["Tên bảng / Mã","Phạm vi","Đối tượng","Hiệu lực","Trạng thái",""]:["Số / Ngày","Đại lý","Tổng tiền gồm VAT","Duyệt giá","Trạng thái",""]).map(t=><th key={t}>{t}</th>)}
           </tr></thead><tbody>
             {pricing?lists.slice(start,start+10).map(l=><tr key={l.id}>
               <td><button onClick={()=>open("form",l.id)}>{l.name}</button><small>{l.code}</small></td>
@@ -113,18 +113,18 @@ export default function Sales({initial,route,account}:{initial:Data;route:"bang-
               const requests=lines(data,d).map(i=>approval(data,i)).filter(a=>a!==undefined);
               return <tr key={d.id}>
                 <td><button onClick={()=>open("view",d.id)}>{d.number}</button><small>{date(d.document_date)}</small>
-                {"order_source" in d&&<small>{d.submitted_at?"Online · "+new Date(d.submitted_at).toLocaleTimeString("vi-VN"):"Nội bộ"} · {data.profiles.find(p=>p.id===d.sales_rep_id)?.full_name}</small>}</td>
+                {"order_source" in d&&<small>{d.submitted_at?"Trực tuyến · "+new Date(d.submitted_at).toLocaleTimeString("vi-VN"):"Nội bộ"} · {data.profiles.find(p=>p.id===d.sales_rep_id)?.full_name}</small>}</td>
                 <td data-label="Đại lý">{d.dealer_name}</td>
-                <td data-label="Tổng gồm VAT"><strong>{money(d.grand_total)}</strong></td>
+                <td data-label="Tổng tiền gồm VAT"><strong>{money(d.grand_total)}</strong></td>
                 <td data-label="Duyệt giá">{requests.length?<Badge value={requests.find(a=>a.status!=="approved")?.status??"approved"}/>:"—"}</td>
                 <td><Badge value={state(d)}/>{!quote&&<small>{readiness(data,d.id)}</small>}</td><td><button onClick={()=>open("view",d.id)}>Chi tiết</button></td>
               </tr>;
             })}
           </tbody></table></div>
-          {!count&&<p className="p-6 text-center">Không có kết quả.</p>}
+          {!count&&<p className="p-6 text-center">Không tìm thấy kết quả phù hợp.</p>}
           <footer>{count} kết quả<div className="buttons">
-            <button disabled={page===1} onClick={()=>setPage(page-1)}>Trước</button>{page} / {Math.max(1,Math.ceil(count/10))}
-            <button disabled={start+10>=count} onClick={()=>setPage(page+1)}>Sau</button>
+            <button disabled={page===1} onClick={()=>setPage(page-1)}>Trang trước</button>{page} / {Math.max(1,Math.ceil(count/10))}
+            <button disabled={start+10>=count} onClick={()=>setPage(page+1)}>Trang sau</button>
           </div></footer>
         </section>
       </>}

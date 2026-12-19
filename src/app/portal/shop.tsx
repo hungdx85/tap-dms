@@ -60,17 +60,17 @@ function Article({p,session,add,detail=false,count}:{p:Product;session:string;ad
     <div className="info">
       <div className="line"><small>{p.sku}</small><span className={p.available?"stock":"stock out"}>{p.available?"Còn hàng":"Hết hàng"}</span></div>
       <h2><Link prefetch={false} href={productUrl(p)}>{p.name}</Link></h2>
-      <small>{p.brand} · {p.model||p.category} · {p.warranty_months?"BH "+p.warranty_months+" tháng":"Không bảo hành"}</small>
+      <small>{p.brand} · {p.model||p.category} · {p.warranty_months?"Bảo hành "+p.warranty_months+" tháng":"Không bảo hành"}</small>
       {detail&&<>
         <dl>{Object.entries(p.specifications).map(([key,val])=><div key={key}><dt>{key}</dt><dd>{typeof val==="object"?JSON.stringify(val):String(val)}</dd></div>)}</dl>
         <p>{p.category} · Đơn vị {p.unit} {p.origin&&" · "+p.origin}</p>
-        {!p.available&&<p>Vẫn có thể đặt. TAP sẽ phân bổ khi có hàng.</p>}
+        {!p.available&&<p>Bạn vẫn có thể đặt sản phẩm này. TAP sẽ phân bổ hàng cho đơn của bạn khi có hàng trở lại.</p>}
         {p.tiers.map(t=><div className="line" key={t.min}>Từ {t.min} {p.unit}<b>{money(t.price)}</b></div>)}
       </>}
       <div className="cost">{price===undefined?"Chưa có giá":money(price)} {count>0&&<small>· Đã có {count} trong giỏ</small>}</div>
       <div className="line">
         <Quantity key={qty} value={qty} change={setQty}/>
-        <button className="buy" disabled={price===undefined} onClick={()=>add({[p.id]:qty})}><ShoppingCart size={17}/>Thêm</button>
+        <button className="buy" disabled={price===undefined} onClick={()=>add({[p.id]:qty})}><ShoppingCart size={17}/>Thêm vào giỏ</button>
       </div>
     </div>
   </article>
@@ -87,9 +87,9 @@ function Catalog({products,session,add,cart}:{products:Product[];session:string;
   const rows=products.filter((p,i)=>(!category||category===p.category)&&(!brand||brand===p.brand)&&(!available||p.available)&&
     index[i].includes(query));
   return <>
-    <div className="line"><h1>Danh mục sản phẩm</h1><small>{rows.length} sản phẩm · Giá chưa VAT · Ảnh minh họa</small></div>
+    <div className="line"><h1>Danh mục sản phẩm</h1><small>{rows.length} sản phẩm · Giá chưa bao gồm VAT · Ảnh minh họa</small></div>
     <div className="filters8">
-      <label><Search size={19}/><input type="search" placeholder="Tìm tên sản phẩm, SKU, model…" value={search} onChange={e=>{setSearch(e.target.value);setPage(0)}}/></label>
+      <label><Search size={19}/><input type="search" placeholder="Tìm theo tên, SKU hoặc mã mẫu…" value={search} onChange={e=>{setSearch(e.target.value);setPage(0)}}/></label>
       <select aria-label="Thương hiệu" value={brand} onChange={e=>{setBrand(e.target.value);setPage(0)}}>
         <option value="">Tất cả thương hiệu</option>{[...new Set(products.map(p=>p.brand))].sort().map(b=><option key={b}>{b}</option>)}
       </select>
@@ -98,7 +98,7 @@ function Catalog({products,session,add,cart}:{products:Product[];session:string;
     <div className="rail">{["",...new Set(products.map(p=>p.category))].map(c=>
       <button key={c} aria-pressed={category===c} onClick={()=>{setCategory(c);setPage(0)}}>{c||"Tất cả"}</button>)}</div>
     <div className="shelf">{rows.slice(page*12,page*12+12).map(p=><Article key={p.id} p={p} count={cart[p.id]||0} session={session} add={add}/>)}</div>
-    {!rows.length?<p>Không có sản phẩm phù hợp.</p>:<div className="pager">
+    {!rows.length?<p>Không tìm thấy sản phẩm phù hợp. Hãy thử từ khóa khác hoặc thay đổi bộ lọc.</p>:<div className="pager">
       <button disabled={!page} aria-label="Trang trước" onClick={()=>{setPage(page-1);scrollTo(0,0)}}><ChevronLeft/></button>
       {page+1} / {Math.ceil(rows.length/12)}
       <button disabled={(page+1)*12>=rows.length} aria-label="Trang sau" onClick={()=>{setPage(page+1);scrollTo(0,0)}}><ChevronRight/></button>
@@ -114,18 +114,18 @@ function Totals({net,vat}:{net:number;vat:number}){
 
 function History({orders,selected,add}:{orders:Order[];selected?:string;add:Add}){
   const rows=orders.filter(o=>!selected||o.id===selected);
-  return <><h1>{selected?"Chi tiết đơn hàng":"Đơn hàng online"}</h1>
-    {!rows.length&&<p>Không có đơn hàng.</p>}
+  return <><h1>{selected?"Chi tiết đơn hàng":"Đơn hàng trực tuyến"}</h1>
+    {!rows.length&&<p>Bạn chưa có đơn hàng nào.</p>}
     {rows.map(o=><section key={o.id} className="sheet">
       <div className="line"><h2><Link prefetch={false} href={orderUrl(o)}>{o.number} ›</Link></h2>
         <span className="stock">{statuses[o.status]} {o.lines.some(l=>l.waiting)&&"· Chờ hàng"}</span></div>
       <small>{time(o.date)} · {payments[o.payment]}</small>
       {selected?<><p>{o.address}</p>{o.note&&<p>{o.note}</p>}
         {o.reason&&<p>{o.status==="cancelled"?"Lý do hủy":"Lý do từ chối"} · {o.reason}</p>}
-        <b>{o.confirmed?"Đã xác nhận theo giá đã gửi · "+time(o.confirmed):"Giá đã gửi"}</b>
+        <b>{o.confirmed?"Đã xác nhận theo giá lúc đặt hàng · "+time(o.confirmed):"Giá lúc đặt hàng"}</b>
         {o.lines.map(l=><div className="line row8" key={l.id}><div>{l.name}<small>{l.sku} · {l.qty} × {money(l.price)} {l.waiting&&"· Chờ hàng"}</small></div><b>{money(l.total)}</b></div>)}
         <Totals net={o.net} vat={o.vat}/>
-        <button className="buy" onClick={()=>add(Object.fromEntries(o.lines.map(l=>[l.id,l.qty])))}>Thêm lại vào giỏ theo giá hiện tại</button>
+        <button className="buy" onClick={()=>add(Object.fromEntries(o.lines.map(l=>[l.id,l.qty])))}>Thêm lại vào giỏ hàng theo giá hiện tại</button>
       </>:<div className="line"><Link prefetch={false} href={orderUrl(o)}>{o.lines[0]?.name} {o.lines.length>1&&" +"+(o.lines.length-1)}</Link><b>{money(o.total)}</b></div>}
     </section>)}</>
 }
@@ -157,7 +157,7 @@ export default function Shop({page,selected,store,session,children}:{children?:R
       try{
         const res=await fetch("/auth/portal/status",{method:"POST",headers:{"Content-Type":"application/json","x-tap-version":session},body:"{}"});
         if(!res.ok)leavePortal("/portal/login");
-      }catch{setError("Mất kết nối. Vui lòng tải lại trang.");}
+      }catch{setError("Đã mất kết nối. Vui lòng tải lại trang.");}
     };
     const restore=(e:PageTransitionEvent)=>{if(e.persisted){document.documentElement.dataset.sessionChange="";location.reload()}};
     window.addEventListener("pageshow",restore);
@@ -185,7 +185,7 @@ export default function Shop({page,selected,store,session,children}:{children?:R
     for(const [id,q] of Object.entries(items)){
       const p=products.find(x=>x.id===id);
       next[id]=(next[id]||0)+q;
-      if(!p||priceFor(p,next[id])===undefined){setError("Sản phẩm ngừng bán hoặc chưa có giá. Hãy kiểm tra danh mục.");return;}
+      if(!p||priceFor(p,next[id])===undefined){setError("Sản phẩm đã ngừng bán hoặc chưa có giá. Vui lòng kiểm tra lại danh mục sản phẩm.");return;}
     }
     void save("cart",next);
   }
@@ -193,10 +193,10 @@ export default function Shop({page,selected,store,session,children}:{children?:R
     <main>
       <div className="line"><small>{d.name}</small>{(page!=="san-pham"||selected)&&<Link prefetch={false} href={selected?"/portal/"+page:"/portal"}>← {page==="don-hang"&&selected?"Đơn hàng":"Sản phẩm"}</Link>}</div>
       {error?<div role="alert">{error} <button onClick={()=>location.reload()}>Tải lại</button></div>:
-        notice&&<Link prefetch={false} role="status" href="/portal/gio-hang"><Check size={16}/>{notice} · Xem giỏ ›</Link>}
+        notice&&<Link prefetch={false} role="status" href="/portal/gio-hang"><Check size={16}/>{notice} · Xem giỏ hàng ›</Link>}
       {children}
       <fieldset disabled={busy}>
-        {page==="san-pham"&&(selected?item?<Article detail p={item} count={cart[item.id]||0} session={session} add={add}/>:<p>Sản phẩm không khả dụng.</p>:
+        {page==="san-pham"&&(selected?item?<Article detail p={item} count={cart[item.id]||0} session={session} add={add}/>:<p>Sản phẩm này hiện không có trong danh mục.</p>:
           <Catalog {...{products,session,cart,add}}/>)}
         {page==="don-hang"&&<History {...{orders,selected,add}}/>}
         {page==="tai-khoan"&&<><h1>Tài khoản đại lý</h1><section className="sheet">
@@ -205,28 +205,28 @@ export default function Shop({page,selected,store,session,children}:{children?:R
           <button className="buy" onClick={()=>save("logout")}>Đăng xuất</button></section></>}
         {(page==="gio-hang"||checkout)&&<>
           <h1>{checkout?"Xác nhận đặt hàng":"Giỏ hàng"}</h1>
-          {!rows.length?<Link prefetch={false} href="/portal">Giỏ trống · Chọn sản phẩm</Link>:<div className="basket">
+          {!rows.length?<Link prefetch={false} href="/portal">Giỏ hàng đang trống. Chọn sản phẩm →</Link>:<div className="basket">
             <section className="sheet">{rows.map(({p,id,q,price,sum})=><div className="line row8" key={id}>
               <div className="thumb"><Photo session={session} path={p?.images[0]} name={p?.name||""}/></div>
               <div className="grow"><b>{p?.name||"Sản phẩm ngừng bán"}</b>
-                <small>{p?.sku} · {price===undefined?"Chưa có giá":money(price)} {p&&!p.available&&"· Hết hàng, có thể đặt"}</small>
+                <small>{p?.sku} · {price===undefined?"Chưa có giá":money(price)} {p&&!p.available&&"· Tạm hết hàng, vẫn có thể đặt"}</small>
                 {p&&p.tiers.length>1&&<small>{p.tiers.map(t=>"Từ "+t.min+" × "+money(t.price)).join(" · ")}</small>}</div>
               {checkout?<b>× {q}</b>:<Quantity key={q} value={q} change={n=>save("cart",{...cart,[id]:n})}/>}
               <b>{money(sum)}</b>
               {!checkout&&<button aria-label="Xóa sản phẩm" onClick={()=>{const next={...cart};delete next[id];void save("cart",next)}}><Trash2 size={18}/></button>}
             </div>)}</section>
             <section className="sheet">
-              <h2>Giao đến</h2><p>{d.contact} · {d.phone}</p><p>{d.address}</p>
+              <h2>Thông tin giao hàng</h2><p>{d.contact} · {d.phone}</p><p>{d.address}</p>
               {checkout&&<>
-                <label>Thanh toán<select value={payment} onChange={e=>setPayment(e.target.value)}>
+                <label>Phương thức thanh toán<select value={payment} onChange={e=>setPayment(e.target.value)}>
                   {Object.entries(payments).filter(([k])=>k!=="credit"||d.days>0).map(([k,v])=><option key={k} value={k}>{v}{k==="credit"&&" · "+d.days+" ngày"}</option>)}
                 </select></label>
                 <label>Ghi chú<textarea maxLength={1000} value={note} onChange={e=>setNote(e.target.value)}/></label>
-                <Link prefetch={false} href="/portal/gio-hang">Sửa giỏ hàng</Link>
+                <Link prefetch={false} href="/portal/gio-hang">Chỉnh sửa giỏ hàng</Link>
               </>}
-              {missing?<p>Vui lòng điều chỉnh sản phẩm chưa có giá trong giỏ.</p>:<>
+              {missing?<p>Vui lòng xóa các sản phẩm chưa có giá khỏi giỏ hàng trước khi đặt hàng.</p>:<>
                 <Totals net={net} vat={vat}/>
-                {checkout?<button className="buy" onClick={()=>save("checkout")}>Gửi đơn cho TAP</button>:<Link prefetch={false} className="buy" href="/portal/dat-hang">Tiến hành đặt hàng</Link>}
+                {checkout?<button className="buy" onClick={()=>save("checkout")}>Gửi đơn hàng cho TAP</button>:<Link prefetch={false} className="buy" href="/portal/dat-hang">Tiến hành đặt hàng</Link>}
               </>}
             </section>
           </div>}

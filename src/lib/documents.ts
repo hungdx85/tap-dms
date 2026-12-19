@@ -10,7 +10,7 @@ export type DocumentInfo = {
 
 const documents = [
   { id: "DOC-001", file: "TAP_DMS_Ho_so_giai_phap_Final.pdf", pages: 20,
-    title: "Hồ sơ giải pháp", description: "Bản đầy đủ của TAP DMS – Dealer Management System.", dealer: false },
+    title: "Hồ sơ giải pháp", description: "Hồ sơ đầy đủ về TAP DMS – Dealer Management System.", dealer: false },
   { id: "DOC-002", file: "Van_de_va_giai_phap.pdf", pages: 4,
     title: "Vấn đề và giải pháp", description: "Mô hình phân phối số, chính sách giá và giá trị của giải pháp.", dealer: true },
   { id: "DOC-003", file: "Cong_nghe.pdf", pages: 4,

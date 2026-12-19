@@ -19,7 +19,7 @@ export function Products({data,add}:{data:Data;add:(id:string)=>void}){
     add(id);setQ("");setOpen(false);
   }
   return <div className="picker" onBlur={e=>{if(!e.currentTarget.contains(e.relatedTarget))setOpen(false)}}><Search size={17}/>
-    <input aria-label="Tìm sản phẩm" placeholder="Tìm SKU, tên sản phẩm để thêm…" value={q} onFocus={()=>setOpen(true)}
+    <input aria-label="Tìm sản phẩm" placeholder="Tìm theo SKU hoặc tên sản phẩm…" value={q} onFocus={()=>setOpen(true)}
       onClick={()=>setOpen(true)} onChange={e=>{setQ(e.target.value);setOpen(true)}} onKeyDown={e=>{
         if(e.key==="Escape")setOpen(false);
         if(e.key==="Enter"){e.preventDefault();if(open&&results[0])choose(results[0].id);}
@@ -27,7 +27,7 @@ export function Products({data,add}:{data:Data;add:(id:string)=>void}){
     {open&&<div onMouseDown={e=>e.preventDefault()}>
       {results.map(p=>
         <button type="button" key={p.id} onClick={()=>choose(p.id)}>{p.name} · {p.sku}</button>)}
-      <small>Nhập từ khóa khác nếu chưa tìm thấy sản phẩm.</small>
+      <small>Không tìm thấy sản phẩm? Hãy thử từ khóa khác.</small>
     </div>}
   </div>;
 }

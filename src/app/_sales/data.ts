@@ -45,9 +45,9 @@ export async function action(op:string,payload:Json){
     :await client.rpc("sales_action",{op,payload});
   if(error){
     if(error.code==="P0001")throw Error(error.message);
-    if(error.code==="23505")throw Error("Trùng mã hoặc sản phẩm. Kiểm tra lại dữ liệu.");
+    if(error.code==="23505")throw Error("Mã hoặc sản phẩm bị trùng. Vui lòng kiểm tra lại.");
     if(error.code==="42501")throw Error("Bạn không có quyền thực hiện thao tác này.");
-    throw Error("Không thể thực hiện. Kiểm tra dữ liệu, quyền và phiên đăng nhập.");
+    throw Error("Không thể hoàn tất thao tác. Vui lòng kiểm tra dữ liệu, quyền truy cập và phiên đăng nhập.");
   }
   return data;
 }

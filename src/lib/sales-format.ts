@@ -4,9 +4,9 @@ export const today=(plus=0)=>new Intl.DateTimeFormat("sv-SE",{timeZone:"Asia/Ho_
 export const scopes:Record<string,string>={standard:"Bán sỉ",dealer_group:"Nhóm đại lý",dealer:"Đại lý"};
 export const payments:Record<string,string>={bank_transfer:"Chuyển khoản",cash:"Tiền mặt",credit:"Trả chậm",cod:"Thu hộ (COD)"};
 export const statuses:Record<string,string>={
-  pending_sales:"Chờ Sales xác nhận",draft:"Nháp",sent:"Đã gửi",accepted:"Đã chấp nhận",rejected:"Từ chối",expired:"Hết hạn",
-  converted:"Đã chuyển đơn",cancelled:"Đã hủy",pending_price_approval:"Chờ duyệt giá",
-  confirmed:"Đã xác nhận",processing:"Đang xử lý",shipping:"Đang giao",completed:"Hoàn thành",
+  pending_sales:"Chờ nhân viên xác nhận",draft:"Nháp",sent:"Đã gửi",accepted:"Đã chấp nhận",rejected:"Đã từ chối",expired:"Hết hạn",
+  converted:"Đã chuyển thành đơn hàng",cancelled:"Đã hủy",pending_price_approval:"Chờ duyệt giá",
+  confirmed:"Đã xác nhận",processing:"Đang xử lý",shipping:"Đang giao",completed:"Đã hoàn tất",
   approved:"Đã duyệt",pending:"Chờ duyệt",superseded:"Hết hiệu lực",active:"Có hiệu lực",inactive:"Tạm ngừng",future:"Sắp áp dụng"
 };
 // VND rounded per line. Use scaled integers in the browser, numeric in PostgreSQL.

@@ -63,7 +63,7 @@ export function Accounts({preview}:{preview:Preview}) {
           {name!==displayNames[role]&&<small className="block text-slate-500">{displayNames[role]}</small>}</span><ChevronDown size={15}/>
       </DropdownMenu.Trigger>
       <DropdownMenu.Portal><DropdownMenu.Content align="end" sideOffset={10} className="account-panel">
-        <DropdownMenu.Label className="p-2 text-xs font-semibold text-slate-500">Tài khoản trên thiết bị này</DropdownMenu.Label>
+        <DropdownMenu.Label className="p-2 text-xs font-semibold text-slate-500">Tài khoản trên thiết bị</DropdownMenu.Label>
         {accounts.map(a=><div className="flex items-center" key={a.id}>
           <DropdownMenu.Item disabled={a.id===id} onSelect={()=>change("switch",a.id)}
             className={row+" min-w-0 flex-1 "+(a.id===id?"bg-blue-50 text-blue-700":"")}>
@@ -76,7 +76,7 @@ export function Accounts({preview}:{preview:Preview}) {
         {accounts.length<3&&<DropdownMenu.Item className={row+" text-blue-700"} onSelect={()=>setAdding(true)}><UserPlus size={16}/>Thêm tài khoản</DropdownMenu.Item>}
         <DropdownMenu.Separator className="my-2 h-px bg-slate-100"/>
         <DropdownMenu.Item className={row} onSelect={()=>change("logout")}><LogOut size={16}/>Đăng xuất tài khoản này</DropdownMenu.Item>
-        <DropdownMenu.Item className={row+" text-red-600"} onSelect={()=>change("logout-all")}><LogOut size={16}/>Đăng xuất tất cả</DropdownMenu.Item>
+        <DropdownMenu.Item className={row+" text-red-600"} onSelect={()=>change("logout-all")}><LogOut size={16}/>Đăng xuất tất cả tài khoản</DropdownMenu.Item>
       </DropdownMenu.Content></DropdownMenu.Portal>
     </DropdownMenu.Root>
     {error&&<button role="alert" className="absolute top-16 right-4 z-50 rounded-lg bg-red-50 p-3 text-red-700" onClick={()=>setError("")}>{error}</button>}
@@ -85,7 +85,7 @@ export function Accounts({preview}:{preview:Preview}) {
         <Dialog.Overlay className="fixed inset-0 z-50 bg-slate-950/40"/>
         <Dialog.Content className="fixed top-1/2 left-1/2 z-50 w-[min(92vw,420px)] -translate-1/2 rounded-xl bg-white p-6 shadow-xl">
           <Dialog.Title className="text-xl font-bold">Thêm tài khoản</Dialog.Title>
-          <Dialog.Description className="mt-2 mb-6 text-sm text-slate-500">Chỉ dùng trên thiết bị tin cậy. Đăng nhập để chuyển sang tài khoản này trên tất cả các thẻ.</Dialog.Description>
+          <Dialog.Description className="mt-2 mb-6 text-sm text-slate-500">Chỉ thêm tài khoản trên thiết bị bạn tin cậy. Sau khi đăng nhập, tất cả các thẻ TAP DMS sẽ chuyển sang tài khoản mới.</Dialog.Description>
           <Dialog.Close aria-label="Đóng" className="absolute top-5 right-5"><X size={18}/></Dialog.Close>
           <LoginForm denied={false} version={version}/>
         </Dialog.Content>

@@ -17,9 +17,9 @@ export type Draft = TablesInsert<"products">;
 export function check(error: {code?:string;message:string}|null) {
   if (!error) return;
   if (error.code === "23505") throw Error("Mã đã tồn tại. Vui lòng chọn mã khác.");
-  if (error.message.includes("category_cycle")) throw Error("Danh mục cha tạo vòng lặp.");
+  if (error.message.includes("category_cycle")) throw Error("Không thể chọn chính danh mục này hoặc danh mục con của nó làm danh mục cha.");
   if (error.code === "42501") throw Error("Bạn không có quyền thực hiện thao tác này.");
-  throw Error("Không thể lưu hoặc đọc dữ liệu. Kiểm tra kết nối và phiên đăng nhập.");
+  throw Error("Không thể tải hoặc lưu dữ liệu. Vui lòng kiểm tra kết nối và phiên đăng nhập.");
 }
 
 export const loadCatalog=()=>reloadPanel("san-pham");

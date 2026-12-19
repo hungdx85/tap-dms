@@ -55,7 +55,7 @@ export default function Inventory({initial,manage}:{initial:Snapshot;manage:bool
   function patch(i:number,update:Partial<Line>){
     setLines(lines.map((r,k)=>k===i?{...r,...update}:r));
   }
-  const tabs=manage?[["stock","Tồn kho"],["docs","Phiếu kho"],["queue","Chờ hàng"],["ledger","Sổ kho"]]:[["stock","Tồn kho"],["queue","Đơn của tôi chờ hàng"]];
+  const tabs=manage?[["stock","Tồn kho"],["docs","Phiếu kho"],["queue","Chờ hàng"],["ledger","Sổ kho"]]:[["stock","Tồn kho"],["queue","Đơn chờ hàng của tôi"]];
   const list=docs.filter(d=>(!filter||[d.status,d.document_type].includes(filter))&&match(search,d.number,d.notes??""));
   return <div className="catalog sales">
     <div className="sales-bar">
@@ -63,13 +63,13 @@ export default function Inventory({initial,manage}:{initial:Snapshot;manage:bool
       <div className="buttons">
         {(id||form)?<Button disabled={busy} variant="outline" onClick={()=>open(form?"docs":tab)}>Quay lại</Button>:<>
           <Button variant="outline" title="Tải lại" onClick={()=>location.reload()}><RefreshCw/></Button>
-          <Button variant="outline" onClick={()=>excel(rows).catch(()=>setError("Không xuất được Excel."))}><Download/>Xuất Excel</Button>
+          <Button variant="outline" onClick={()=>excel(rows).catch(()=>setError("Không thể xuất tệp Excel."))}><Download/>Xuất Excel</Button>
           {manage&&<><Button variant="outline" onClick={()=>open("adjustment")}><SlidersHorizontal/>Điều chỉnh</Button>
           <Button className="primary" onClick={()=>open("receipt")}><Plus/>Nhập kho</Button></>}
         </>}
       </div>
     </div>
-    <div className="metrics mt-5">{[["Thực tồn",sum("physical")],["Đã giữ",sum("held")],["Khả dụng",sum("free")],[manage?"Chờ hàng":"Tôi chờ hàng",sum("waiting")]].map(([label,n])=>
+    <div className="metrics mt-5">{[["Thực tồn",sum("physical")],["Đã giữ",sum("held")],["Khả dụng",sum("free")],[manage?"Chờ hàng":"Đơn của tôi · Chờ hàng",sum("waiting")]].map(([label,n])=>
       <div key={label} className="panel metric"><div>{label}</div><strong>{n}</strong></div>)}</div>
     {error&&<p role="alert">{error}</p>}
     <fieldset disabled={busy}>
@@ -78,11 +78,11 @@ export default function Inventory({initial,manage}:{initial:Snapshot;manage:bool
       e.preventDefault();
       const notes=String(new FormData(e.currentTarget).get("notes"));
       if(lines.some(l=>!l.quantity||adjust&&!l.reason.trim())||new Set(lines.map(l=>l.product_id)).size!==lines.length)
-        return setError("Không lặp sản phẩm, không nhập số lượng 0 và cần lý do điều chỉnh.");
+        return setError("Mỗi sản phẩm chỉ được nhập một lần. Số lượng phải khác 0. Nếu điều chỉnh tồn kho, hãy nhập lý do.");
       void run("create",{type:tab,lines,notes});
     }}>
       <h2>{adjust?"Điều chỉnh tồn kho":"Tạo phiếu nhập"}</h2>
-      <p>{adjust?"Nhập số âm để giảm, số dương để tăng. Không được giảm vào phần hàng đã giữ.":"Hàng vừa nhập được phân bổ tự động cho các đơn chờ theo thứ tự xác nhận."}</p>
+      <p>{adjust?"Nhập số âm để giảm tồn kho, số dương để tăng tồn kho. Không thể điều chỉnh giảm phần hàng đã giữ cho các đơn hàng.":"Hệ thống tự động phân bổ hàng mới nhập cho các đơn đang chờ. Đơn xác nhận trước được ưu tiên."}</p>
       {lines.map((l,i)=><div className="fields" key={i}>
         <label>Sản phẩm<select required value={l.product_id} onChange={e=>patch(i,{product_id:e.target.value})}>
           <option value="">Chọn sản phẩm</option>{stock.map(p=><option key={p.id} value={p.id}>{p.sku} · {p.name} · Có {p.free}</option>)}</select></label>
@@ -99,15 +99,15 @@ export default function Inventory({initial,manage}:{initial:Snapshot;manage:bool
       {items.filter(l=>l.document_id===doc.id).map(l=><div className="sales-bar border-b py-3" key={l.id}>
         <span>{l.sku} · {l.name}<small>{l.reason}</small></span><b>{l.quantity} {l.unit}</b></div>)}
       {doc.status==="draft"&&<div className="buttons mt-5">
-        <Button variant="outline" onClick={()=>confirm("Hủy phiếu nháp?")&&run("cancel",{id})}>Hủy phiếu</Button>
-        <Button className="primary" onClick={()=>confirm("Ghi sổ kho? Phiếu đã ghi không thể sửa hoặc hủy.")&&run("post",{id})}>Ghi sổ</Button>
+        <Button variant="outline" onClick={()=>confirm("Bạn có muốn hủy phiếu nháp này không?")&&run("cancel",{id})}>Hủy phiếu</Button>
+        <Button className="primary" onClick={()=>confirm("Sau khi ghi sổ, bạn không thể sửa hoặc hủy phiếu. Bạn có muốn ghi sổ không?")&&run("post",{id})}>Ghi sổ</Button>
       </div>}
     </section>}
     {selected&&<section className="panel paper"><h2>{selected.name}</h2>
       <p>{selected.sku} · {selected.unit} · Thực tồn {selected.physical} · Đã giữ {selected.held} · Khả dụng {selected.free} · Chờ {selected.waiting}</p></section>}
     {tab==="stock"&&!id&&<section className="panel records">
       <div className="filters"><input aria-label="Tìm sản phẩm" value={search} onChange={e=>{setSearch(e.target.value);setPage(0)}} placeholder="Tìm SKU hoặc tên sản phẩm…"/>
-        <select aria-label="Lọc tồn" value={filter} onChange={e=>{setFilter(e.target.value);setPage(0)}}>
+        <select aria-label="Lọc theo tồn kho" value={filter} onChange={e=>{setFilter(e.target.value);setPage(0)}}>
           <option value="">Tất cả sản phẩm</option><option value="active">Đang kinh doanh</option><option value="low">Sắp hết (1–3)</option><option value="zero">Hết hàng</option><option value="waiting">Chờ hàng</option></select></div>
       <div className="overflow-x-auto"><table><thead><tr>{headings.map(h=><th key={h}>{h}</th>)}</tr></thead><tbody>
         {rows.slice(page*10,page*10+10).map(p=><tr key={p.id}>
@@ -116,15 +116,15 @@ export default function Inventory({initial,manage}:{initial:Snapshot;manage:bool
           <td data-label="Khả dụng"><span className={"stage "+(p.free===0?"cancelled":p.free<=3?"pending":"active")}>{p.free}{p.free===0?" · Hết":p.free<=3?" · Sắp hết":""}</span></td>
           <td data-label="Chờ hàng">{p.waiting}</td></tr>)}
       </tbody></table></div>
-      <footer>{rows.length} sản phẩm<div className="buttons"><button disabled={!page} onClick={()=>setPage(page-1)}>Trước</button>{page+1} / {Math.max(1,Math.ceil(rows.length/10))}<button disabled={(page+1)*10>=rows.length} onClick={()=>setPage(page+1)}>Sau</button></div></footer>
+      <footer>{rows.length} sản phẩm<div className="buttons"><button disabled={!page} onClick={()=>setPage(page-1)}>Trang trước</button>{page+1} / {Math.max(1,Math.ceil(rows.length/10))}<button disabled={(page+1)*10>=rows.length} onClick={()=>setPage(page+1)}>Trang sau</button></div></footer>
     </section>}
-    {tab==="docs"&&!doc&&<section className="panel"><div className="filters"><input placeholder="Tìm số phiếu, ghi chú…" aria-label="Tìm phiếu" value={search} onChange={e=>setSearch(e.target.value)}/>
+    {tab==="docs"&&!doc&&<section className="panel"><div className="filters"><input placeholder="Tìm theo số phiếu hoặc ghi chú…" aria-label="Tìm phiếu" value={search} onChange={e=>setSearch(e.target.value)}/>
       <select aria-label="Loại phiếu" value={filter} onChange={e=>setFilter(e.target.value)}><option value="">Tất cả phiếu</option>
       {["receipt","issue","adjustment","opening_balance","draft","posted","cancelled"].map(k=><option key={k} value={k}>{labels[k]}</option>)}</select></div>
-      {!list.length&&<p>Không có phiếu.</p>}
+      {!list.length&&<p>Không tìm thấy phiếu kho phù hợp.</p>}
       {list.map(d=><div className="sales-bar border-b py-4" key={d.id}><button onClick={()=>open("docs",d.id)}>{d.number}</button>
         <span>{labels[d.document_type]} · {date(d.document_date)}</span><span className="stage">{labels[d.status]}</span></div>)}</section>}
-    {tab==="queue"&&<section className="panel"><h2>Chờ hàng · Theo thứ tự xác nhận</h2>
+    {tab==="queue"&&<section className="panel"><h2>Đơn chờ hàng theo thứ tự xác nhận</h2>
       {!queue.length&&<p>Không có đơn đang chờ hàng.</p>}
       {queue.map(r=>{
         const order=orders.find(o=>o.id===r.sales_order_id);
@@ -133,7 +133,7 @@ export default function Inventory({initial,manage}:{initial:Snapshot;manage:bool
           <span>Đã giữ {r.allocated_quantity}/{r.requested_quantity} · <b className="text-amber-700">Chờ {r.backorder_quantity}</b></span></div>;
       })}</section>}
     {manage&&(tab==="ledger"||selected)&&<section className="panel mt-4"><h2>Lịch sử biến động</h2>
-      {!movements.some(m=>!id||m.product_id===id)&&<p>Chưa có phát sinh.</p>}
+      {!movements.some(m=>!id||m.product_id===id)&&<p>Chưa có biến động tồn kho.</p>}
       {movements.filter(m=>!id||m.product_id===id).map(m=><div key={m.id} className="sales-bar border-b py-3">
         <div><button onClick={()=>open("docs",m.document_id)}>{docs.find(d=>d.id===m.document_id)?.number}</button> · {stock.find(p=>p.id===m.product_id)?.name}
         <small>{new Date(m.created_at).toLocaleString("vi-VN",{timeZone:"Asia/Ho_Chi_Minh"})}</small></div>

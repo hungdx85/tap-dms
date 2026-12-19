@@ -51,8 +51,8 @@ export function Editor({data,run,quote,item}:Props&{quote:boolean;item?:Document
   return <form className="panel paper" onSubmit={e=>{
     e.preventDefault();
     const fd=new FormData(e.currentTarget);
-    if(!rows.length||calculated.some(c=>!c.expected))return setError("Cần đủ giá hợp lệ cho từng sản phẩm.");
-    if(calculated.some(c=>c.adjusted&&!c.r.reason.trim()))return setError("Nhập lý do điều chỉnh giá.");
+    if(!rows.length||calculated.some(c=>!c.expected))return setError("Mỗi sản phẩm cần có một mức giá hợp lệ.");
+    if(calculated.some(c=>c.adjusted&&!c.r.reason.trim()))return setError("Vui lòng nhập lý do điều chỉnh giá.");
     const payload={
       kind:quote?"QT":"SO",id:item?.id??null,revision:item?.revision??null,dealer_id:buyer,
       payment_method:String(fd.get("method")),payment_term_days:days,notes:String(fd.get("notes")),
@@ -78,21 +78,21 @@ export function Editor({data,run,quote,item}:Props&{quote:boolean;item?:Document
       if(existing)update(id,{qty:existing.qty+1});
       else setRows([...rows,{id,qty:1,rate:10,override:"",reason:""}]);
     }}/>
-    <p>VAT mặc định 10% chỉ dùng minh họa. Chỉnh theo từng dòng. Thuế được làm tròn đến đồng gần nhất, từ 0,5 đồng làm tròn lên.</p>
+    <p>Thuế suất VAT mặc định 10% chỉ để minh họa. Bạn có thể điều chỉnh thuế suất cho từng dòng. Tiền thuế được làm tròn đến đồng gần nhất, từ 0,5 đồng làm tròn lên.</p>
     {calculated.map(({r,applied,expected,adjusted,total,vat})=>{
       const p=data.products.find(p=>p.id===r.id);
       const available=data.balances.find(b=>b.product_id===r.id)?.available_quantity??0;
       return <div className="sale-line" key={r.id}>
         <div className="sales-bar"><strong>{p?.sku} · {p?.name}</strong>
           <button type="button" title="Bỏ sản phẩm" onClick={()=>setRows(rows.filter(x=>x!==r))}><Trash2 size={17}/></button></div>
-        {!quote&&<p>Khả dụng {available} · Yêu cầu {r.qty} {r.qty>available&&<strong className="text-amber-700"> · Thiếu {r.qty-available}, có thể xác nhận để chờ hàng</strong>}</p>}
+        {!quote&&<p>Khả dụng {available} · Yêu cầu {r.qty} {r.qty>available&&<strong className="text-amber-700"> · Thiếu {r.qty-available}, vẫn có thể xác nhận đơn và chờ hàng</strong>}</p>}
         {expected?<small>{expected.price_code} · Từ {expected.min_quantity} {p?.unit} · Giá hệ thống {money(expected.system_price)}</small>:
-          <small>{!buyer?"Chọn đại lý để tra giá":expected===null?"Không có giá hợp lệ hoặc mất kết nối.":"Đang tính giá…"}</small>}
+          <small>{!buyer?"Chọn đại lý để tra giá":expected===null?"Chưa tìm thấy giá hợp lệ hoặc kết nối bị gián đoạn.":"Đang tính giá…"}</small>}
         <div className="fields">
           <label>Số lượng<input type="number" min={1} max={2147483647} required value={r.qty||""} onChange={e=>update(r.id,{qty:+e.target.value})}/></label>
           <label>Đơn giá áp dụng<input type="number" min={0} max={999999999999999} value={r.override} placeholder={String(applied)} onChange={e=>update(r.id,{override:e.target.value})}/></label>
           <label>VAT (%)<input type="number" min={0} max={100} step="0.01" required value={r.rate} onChange={e=>update(r.id,{rate:+e.target.value})}/></label>
-          {adjusted&&<label>Lý do cần duyệt<input required value={r.reason} onChange={e=>update(r.id,{reason:e.target.value})}/></label>}
+          {adjusted&&<label>Lý do điều chỉnh giá<input required value={r.reason} onChange={e=>update(r.id,{reason:e.target.value})}/></label>}
         </div>
         <div className="sales-bar"><button type="button" onClick={()=>update(r.id,{override:"",reason:""})}>Dùng giá hệ thống</button>
           <span>VAT {money(vat)} · <b>{money(total)}</b></span></div>
@@ -100,8 +100,8 @@ export function Editor({data,run,quote,item}:Props&{quote:boolean;item?:Document
     })}
     <label>Ghi chú<textarea name="notes" defaultValue={item?.notes??""}/></label>
     <Totals net={net} vat={vat}/>
-    {item&&<p>Lưu phiên bản mới sẽ thay thế yêu cầu cũ. Giá điều chỉnh cần duyệt lại.</p>}
-    {changed&&<label key={JSON.stringify(prices)} className="inline-check"><input type="checkbox" required/>Tôi xác nhận mức giá hệ thống mới.</label>}
+    {item&&<p>Khi bạn lưu, yêu cầu mới sẽ thay thế yêu cầu cũ. Giá điều chỉnh cần được duyệt lại.</p>}
+    {changed&&<label key={JSON.stringify(prices)} className="inline-check"><input type="checkbox" required/>Tôi xác nhận mức giá mới của hệ thống.</label>}
     {changed&&<p>Giá cũ → giá mới: {calculated.filter(c=>c.changed).map(c=>data.products.find(p=>p.id===c.r.id)?.sku+" "+money(original.find(i=>i.product_id===c.r.id)!.system_price)+" → "+money(c.expected!.system_price)).join(" · ")}</p>}
     {error&&<p role="alert">{error}</p>}
     <div className="buttons"><Button type="button" variant="outline" onClick={()=>{setPrices([]);setRetry(retry+1)}}>Tra lại giá</Button>

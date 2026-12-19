@@ -16,7 +16,7 @@ export async function download(data:CatalogData,products?:Product[]) {
 }
 
 export function validate(rows:unknown[][],data:CatalogData) {
-  if(!rows.length || headers.some((h,i)=>h!==rows[0][i])) throw Error("Sai tiêu đề cột. Hãy dùng tệp mẫu của TAP.");
+  if(!rows.length || headers.some((h,i)=>h!==rows[0][i])) throw Error("Tiêu đề cột không đúng. Vui lòng dùng tệp mẫu nhập sản phẩm.");
   if(rows.length>501) throw Error("Mỗi lần chỉ nhập tối đa 500 dòng.");
   const existing=new Set(data.products.map(p=>p.sku));
   const counts=new Map<string,number>();
@@ -32,19 +32,19 @@ export function validate(rows:unknown[][],data:CatalogData) {
     const brand_id=data.brands.find(b=>b.code===brand.toUpperCase())?.id;
     const errors:string[]=[];
     if(!sku||!name||!unit)errors.push("Thiếu SKU, tên hoặc đơn vị");
-    if(typeof row[0]!=="string"||row[8]!=null&&typeof row[8]!=="string")errors.push("Đặt SKU và Barcode ở định dạng văn bản");
+    if(typeof row[0]!=="string"||row[8]!=null&&typeof row[8]!=="string")errors.push("Định dạng SKU và mã vạch dưới dạng văn bản");
     if(existing.has(sku))errors.push("SKU đã tồn tại");
     if((counts.get(sku)??0)>1)errors.push("SKU trùng trong tệp");
-    if(!category_id)errors.push("Sai mã danh mục");
-    if(!brand_id)errors.push("Sai mã thương hiệu");
-    if(months&&(!/^\d+$/.test(months)||Number(months)>2147483647))errors.push("Bảo hành phải là số nguyên không âm");
+    if(!category_id)errors.push("Mã danh mục không hợp lệ");
+    if(!brand_id)errors.push("Mã thương hiệu không hợp lệ");
+    if(months&&(!/^\d+$/.test(months)||Number(months)>2147483647))errors.push("Số tháng bảo hành phải là số nguyên từ 0 trở lên");
     if(status&&![statusLabel(true),statusLabel(false)].includes(status))errors.push("Trạng thái không hợp lệ");
     let specifications:Record<string,string>={};
     try {
       const obj=JSON.parse(json||"{}");
       if(!obj||typeof obj!=="object"||Array.isArray(obj)||Object.entries(obj).some(([k,v])=>!k.trim()||typeof v!=="string"||!v.trim()))throw Error();
       specifications=obj;
-    }catch{errors.push("Thông số cần là JSON gồm cặp tên và giá trị văn bản");}
+    }catch{errors.push("Thông số phải ở định dạng JSON, gồm các cặp tên và giá trị dạng văn bản");}
     const product:Draft={sku,name,unit,model,part_number,barcode,origin,description,specifications,
       warranty_months:Number(months),category_id:category_id??"",brand_id:brand_id??"",is_active:status!==statusLabel(false)};
     return [{row:i+2,product,errors}];

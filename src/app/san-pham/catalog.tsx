@@ -77,7 +77,7 @@ export default function Catalog({initial,editable}:{initial:CatalogData;editable
       </button></td>
       <td data-label="Danh mục">{category?.name}</td>
       <td data-label="Thương hiệu">{maker&&<span className="identity"><Thumbnail path={maker.logo_path} brand={maker.name}/>{maker.name}</span>}</td>
-      <td data-label="Model">{p.model||"—"}</td>
+      <td data-label="Mã mẫu">{p.model||"—"}</td>
       <td data-label="Đơn vị">{p.unit}</td>
       <td data-label="Bảo hành">{p.warranty_months} tháng</td>
       <td><span className={"flag "+(p.is_active?"on":"")}>{statusLabel(p.is_active)}</span></td>
@@ -91,7 +91,7 @@ export default function Catalog({initial,editable}:{initial:CatalogData;editable
       <div className="buttons">
         {products&&<>
           {editable&&<Button variant="outline" onClick={()=>open({kind:"import"})}><Upload/>Nhập Excel</Button>}
-          <Button variant="outline" disabled={!rows.length} onClick={()=>download(data,rows).catch(()=>setError("Không xuất được tệp Excel."))}><Download/>Xuất Excel</Button>
+          <Button variant="outline" disabled={!rows.length} onClick={()=>download(data,rows).catch(()=>setError("Không thể xuất tệp Excel."))}><Download/>Xuất Excel</Button>
         </>}
         {editable&&<Button className="primary" onClick={()=>open({kind:"edit"})}><Plus/>Thêm {label}</Button>}
       </div>
@@ -104,7 +104,7 @@ export default function Catalog({initial,editable}:{initial:CatalogData;editable
     {!modal&&error&&<p role="alert">{error}</p>}
     <section className="panel records">
       <div className="filters">
-        <label><Search size={17}/><input aria-label="Tìm kiếm" placeholder={products?"Tìm SKU, tên sản phẩm, model…":"Tìm mã hoặc tên…"} value={filter.q} onChange={e=>change({q:e.target.value})}/></label>
+        <label><Search size={17}/><input aria-label="Tìm kiếm" placeholder={products?"Tìm theo SKU, tên sản phẩm hoặc mã mẫu…":"Tìm theo mã hoặc tên…"} value={filter.q} onChange={e=>change({q:e.target.value})}/></label>
         {products&&<>
           <select aria-label="Danh mục" value={filter.cat} onChange={e=>change({cat:e.target.value})}><option value="">Tất cả danh mục</option>
             {tree(data.categories).map(c=><option key={c.id} value={c.id}>{"— ".repeat(c.depth)}{c.name}</option>)}
@@ -119,7 +119,7 @@ export default function Catalog({initial,editable}:{initial:CatalogData;editable
         {Object.values(filter).some(Boolean)&&<button title="Xóa bộ lọc" onClick={()=>change(blank)}><X size={18}/></button>}
       </div>
       <div className="overflow-x-auto">
-        {products?<table><thead><tr>{["Sản phẩm / SKU","Danh mục","Thương hiệu","Model","Đơn vị","Bảo hành","Trạng thái","Thao tác"].map(k=><th key={k}>{k}</th>)}</tr></thead>
+        {products?<table><thead><tr>{["Sản phẩm / SKU","Danh mục","Thương hiệu","Mã mẫu","Đơn vị","Bảo hành","Trạng thái","Thao tác"].map(k=><th key={k}>{k}</th>)}</tr></thead>
           <tbody>{rows.slice(start,start+10).map(productRow)}</tbody>
         </table>:<table>
           <thead><tr><th>Tên {label}</th><th>Mã</th><th>Mô tả</th><th>Trạng thái</th><th>Thao tác</th></tr></thead>
