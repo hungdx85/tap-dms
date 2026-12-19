@@ -9,7 +9,7 @@ import { provinceLabel } from "@/app/dai-ly/geography";
 
 type Row={label:string;value:number;dealers?:number};
 type Summary={
-  confirmed:number; completed:number; orders:number; quotes:number; pending:number;
+  online:number; confirmed:number; completed:number; orders:number; quotes:number; pending:number;
   products:number; dealers:number; available:number; waiting:number;
   trend:Row[]|null; top:Row[]|null; statuses:Row[]|null; categories:Row[]|null;
   clients:Row[]|null; cities:Row[]|null; low:Row[]|null;
@@ -79,6 +79,7 @@ export function Business({data:d,personal}:{data:Summary;personal:boolean}){
         <strong style={{fontSize:"clamp(16px,1.55vw,26px)",overflowWrap:"anywhere"}}>{n}</strong><small>{note}</small></section>)}</div>
     <div className="mb-5 flex flex-wrap gap-x-6 gap-y-2 text-sm text-slate-600">
       <span>Giá trị trước VAT · Không gồm đơn hủy</span>
+      <Link href="/don-hang" className="font-semibold text-blue-700">{d.online} đơn online chờ xác nhận</Link>
       <Link href="/bang-gia" className="font-semibold text-blue-700">{d.pending} yêu cầu chờ duyệt</Link>
       {!personal&&<><Link href="/dai-ly">{d.dealers} đại lý hoạt động</Link><Link href="/san-pham">{d.products} sản phẩm</Link></>}
       <Link href="/kho-hang">{d.low?.length??0} mã sắp hết hoặc hết hàng</Link>
