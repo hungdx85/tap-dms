@@ -44,6 +44,16 @@ export function Detail({data,item,uid,manager,run,edit}:Props&{item:DocumentRow;
   return <section className="panel paper document">
     <div className="letter"><strong>{company.name}</strong><small>{company.address} · {company.phone}</small></div>
     <div className="sales-bar"><h2>{quote?"Báo giá":"Đơn hàng"} {item.number}</h2><Badge value={status}/></div>
+    {"order_source" in item&&<div className="internal my-3">
+      <p>{item.submitted_at?"Cổng đại lý · "+new Date(item.submitted_at).toLocaleString("vi-VN"):"Nội bộ"} · {data.profiles.find(p=>p.id===item.sales_rep_id)?.full_name}</p>
+      {item.rejection_reason&&<p>{status==="cancelled"?"Lý do hủy":"Lý do từ chối"} · {item.rejection_reason}</p>}
+      {item.order_source==="portal"&&status==="confirmed"&&(manager||uid===item.sales_rep_id)&&
+        <Button variant="outline" onClick={()=>{const reason=prompt("Lý do hủy đơn gửi cho đại lý")?.trim();if(reason)void run("online.cancel",{id:item.id,reason},"Đã hủy đơn online.")}}>Hủy đơn online</Button>}
+      {status==="pending_sales"&&(manager||uid===item.sales_rep_id)&&<div className="buttons">
+        <Button className="primary" onClick={()=>{if(confirm("Xác nhận đơn và giữ hàng?"))void run("online.confirm",{id:item.id},"Đã xác nhận đơn online.")}}>Xác nhận đơn online</Button>
+        <Button variant="outline" onClick={()=>{const reason=prompt("Lý do từ chối gửi cho đại lý")?.trim();if(reason)void run("online.reject",{id:item.id,reason},"Đã từ chối đơn.")}}>Từ chối</Button>
+      </div>}
+    </div>}
     <p>Ngày lập {date(item.document_date)} {quote&&" · Hiệu lực đến "+date(item.expires_on)}
       {source&&" · Từ báo giá "+source.number}{target&&" · Đơn hàng "+target.number}</p>
     <h3>{item.dealer_name}</h3>
@@ -82,7 +92,7 @@ export function Detail({data,item,uid,manager,run,edit}:Props&{item:DocumentRow;
         </>}
         {status==="accepted"&&<Button className="primary" onClick={()=>run("convert",ref,"Đã chuyển sang đơn hàng nháp.")}>Chuyển thành đơn hàng</Button>}
         {status==="expired"&&item.status!=="expired"&&<Button onClick={()=>run("expire",ref,"Đã đóng báo giá hết hạn.")}>Đóng báo giá hết hạn</Button>}
-        {["draft","sent","accepted","pending_price_approval","confirmed"].includes(status)&&
+        {(!("order_source" in item)||item.order_source==="internal")&&["draft","sent","accepted","pending_price_approval","confirmed"].includes(status)&&
           <Button variant="outline" onClick={()=>{if(window.confirm("Xác nhận hủy "+item.number+"?"))void run("cancel",ref,"Đã hủy chứng từ.")}}>Hủy chứng từ</Button>}
       </>}
       {!blocked&&<Button variant="outline" onClick={()=>window.print()}>In / Lưu PDF</Button>}

@@ -1,0 +1,78 @@
+.portal {min-height:100dvh;background:#f4f7fb;font-size:14px;line-height:1.5;color:#132748;overflow-wrap:anywhere}
+.portal header {background:#0d2146;color:white}
+.portal nav,.portal main {width:min(1220px,94%);margin:auto}
+.portal nav,.portal nav a,.portal .line,.portal .pager,.portal .qty,.portal .buy,.portal .filters8,.portal .filters8 label,.portal .rail,.portal [role=status] {display:flex;align-items:center;gap:10px}
+.portal nav {gap:24px;min-height:76px}
+.portal nav a {font-weight:600;color:#d8e5ff;gap:7px;padding:10px 0}
+.portal nav a:first-child {margin-right:auto;color:white}
+.portal nav a:not(:first-child) svg {width:19px}
+.portal nav a[aria-current=true],.portal nav a:hover {color:white;box-shadow:0 2px #79abff}
+.portal main {padding:24px 0}
+.portal .line {justify-content:space-between;flex-wrap:wrap}
+.portal fieldset {min-width:0}
+.portal h1 {font-size:clamp(23px,3vw,32px);font-weight:750;letter-spacing:-.035em;margin:16px 0}
+.portal h2 {font-weight:700;font-size:17px;line-height:1.32}
+.portal small,.portal footer {color:#536781;font-size:13px;display:block}
+.portal footer {margin-top:42px;padding:18px 0;border-top:1px solid #dae3ef}
+.portal main a:not(.buy,[role=status]) {color:#2156be;font-weight:600}
+.portal main h2 a:not(.buy) {color:inherit;font-weight:700}
+.portal main a:hover {text-decoration:underline}
+.portal .filters8 {flex-wrap:wrap;gap:16px}
+.portal input:not([type=checkbox]),.portal select,.portal textarea,.portal .filters8 label:first-child {background:white;border:1px solid #ced9e8;border-radius:10px;padding:11px 14px;min-width:0}
+.portal .filters8 label:first-child {flex:1;color:#526988}
+.portal .filters8 label input[type=search] {padding:0;width:100%;border:none}
+.portal .rail {overflow:auto;padding:18px 1px}
+.portal .rail button,.portal .pager button {white-space:nowrap;border-radius:24px;background:white;border:1px solid #d9e2ee;font-weight:600;padding:8px 16px}
+.portal .rail button[aria-pressed=true] {background:#183669;color:white}
+.portal .shelf {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.portal .sheet {background:white;border:1px solid #dfe7f2;box-shadow:0 3px 9px #163d7806;border-radius:16px;padding:20px;display:flex;flex-direction:column;gap:14px;min-width:0}
+.portal section.sheet {margin-top:12px}
+.portal .shelf .sheet {padding:14px;transition:box-shadow .2s}
+.portal .shelf .sheet:hover {box-shadow:0 8px 22px #163d7815}
+.portal .shot,.portal .thumb {display:grid;place-items:center;background:#f7f9fc;border-radius:11px;overflow:hidden;aspect-ratio:1.6}
+.portal .shot img,.portal .thumb img {width:100%;height:100%;object-fit:contain;min-height:0;mix-blend-mode:multiply}
+.portal .thumb {width:68px;aspect-ratio:1.2}
+.portal .thumb[aria-pressed=true] {border:2px solid #2864de}
+.portal .info {display:flex;flex-direction:column;gap:10px;flex:1}
+.portal .cost {color:#154fc1;font-size:20px;font-weight:750;margin-top:auto}
+.portal .stock {color:#08755b;background:#e3f8f1;border-radius:20px;font-size:12px;padding:4px 9px;font-weight:650}
+.portal .out {color:#975416;background:#fff3db}
+.portal .qty {border:1px solid #d3deed;border-radius:9px;gap:0}
+.portal .qty button {width:30px;height:38px;font-size:18px}
+.portal .qty input[type=number] {width:55px;text-align:center;padding:0;border:0;appearance:textfield}
+.portal .qty input::-webkit-inner-spin-button {appearance:none}
+.portal .buy {background:#215dda;color:white;padding:10px 14px;border-radius:10px;justify-content:center;font-weight:650;gap:6px}
+.portal .buy:hover {background:#1249b9}
+.portal button:disabled {opacity:.48;cursor:default}
+.portal .pager {justify-content:center;margin-top:24px}
+.portal .focus-product,.portal .basket {display:grid;grid-template-columns:1fr 1fr;gap:28px;margin-top:18px}
+.portal .focus-product h2 {font-size:26px}
+.portal .focus-product .line {justify-content:flex-start;margin-top:8px}
+.portal dl div {display:grid;grid-template-columns:1fr 2fr;gap:10px;padding:7px 0;border-bottom:1px solid #e4ebf3}
+.portal .basket {grid-template-columns:minmax(0,2fr) minmax(300px,1fr);align-items:start;margin-top:0}
+.portal .row8 {border-bottom:1px solid #e4ebf3;padding-bottom:16px}
+.portal .grow {flex:1;min-width:min(165px,100%)}
+.portal .sheet label {display:grid;gap:6px;font-weight:600}
+.portal .dealer-login {display:grid;place-items:center;min-height:100dvh}
+.portal .dealer-login form {width:min(420px,100%);padding:32px;gap:18px}
+.portal .dealer-login h1 {margin:6px 0 -12px}
+.portal [role=alert],.portal [role=status] {position:sticky;top:10px;z-index:3;background:#12366d;color:white;border-radius:10px;padding:12px 16px;margin:10px 0}
+.portal [role=alert] {background:#9e2d32}
+.portal [role=alert] button {text-decoration:underline}
+@media(max-width:1150px){.portal .shelf {grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:860px){
+ .portal .shelf {grid-template-columns:repeat(2,minmax(0,1fr))}
+ .portal .focus-product,.portal .basket {grid-template-columns:minmax(0,1fr)}
+ .portal nav {gap:10px;justify-content:space-between;flex-wrap:wrap;padding-bottom:8px}
+ .portal nav a:first-child {width:100%;padding-bottom:0}
+ .portal nav a:not(:first-child) {font-size:12px;flex-direction:column;padding:4px 0}
+}
+@media(max-width:600px){
+ .portal .shelf {grid-template-columns:minmax(0,1fr)}
+ .portal .filters8 label:first-child {flex-basis:100%}
+ .portal .filters8 select {flex:1}
+ .portal .sheet {padding:14px}
+ .portal .line {gap:7px}
+ .portal .row8 .grow {flex-basis:65%}
+ .portal nav {gap:4px}
+}

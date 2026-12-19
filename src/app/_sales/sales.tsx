@@ -64,7 +64,7 @@ export default function Sales({route,account}:{route:string;account:Account}){
   const count=pricing?lists.length:documents.length;
   const start=(page-1)*10;
   const options=pricing?["standard","dealer_group","dealer","active","inactive","expired","future"]:
-    quote?["draft","sent","accepted","rejected","expired","converted","cancelled"]:["draft","pending_price_approval","confirmed","processing","shipping","completed","cancelled"];
+    quote?["draft","sent","accepted","rejected","expired","converted","cancelled"]:["pending_sales","rejected","draft","pending_price_approval","confirmed","processing","shipping","completed","cancelled"];
   const pending=data.approvals.filter(a=>a.status==="pending").length;
   return <div className={"catalog sales "+(view==="view"?"printing":"")}>
     <div className="sales-bar internal">
@@ -95,6 +95,9 @@ export default function Sales({route,account}:{route:string;account:Account}){
           [[title,docs.length],["Bản nháp",docs.filter(d=>state(d)==="draft").length],[quote?"Đã chấp nhận":"Đã xác nhận",docs.filter(d=>state(d)===(quote?"accepted":"confirmed")).length]])
             .map(([name,value])=><div className="panel" key={name}>{name}<strong>{value}</strong></div>)}
         </div>
+        {!quote&&!pricing&&<Button variant="outline" className="mb-3" onClick={()=>{setFilter(filter==="pending_sales"?"":"pending_sales");setQuery("");setPage(1)}}>
+          {filter==="pending_sales"?"Xem tất cả":"Đơn online chờ xác nhận · "+docs.filter(d=>d.status==="pending_sales").length}
+        </Button>}
         <section className="panel records">
           <div className="filters">
             <input aria-label="Tìm kiếm" placeholder={pricing?"Tìm mã, tên bảng, đối tượng…":"Tìm số chứng từ, đại lý, liên hệ…"} value={query} onChange={e=>{setQuery(e.target.value);setPage(1)}}/>
@@ -113,7 +116,8 @@ export default function Sales({route,account}:{route:string;account:Account}){
             </tr>):documents.slice(start,start+10).map(d=>{
               const requests=lines(data,d).map(i=>approval(data,i)).filter(a=>a!==undefined);
               return <tr key={d.id}>
-                <td><button onClick={()=>open("view",d.id)}>{d.number}</button><small>{date(d.document_date)}</small></td>
+                <td><button onClick={()=>open("view",d.id)}>{d.number}</button><small>{date(d.document_date)}</small>
+                {"order_source" in d&&<small>{d.submitted_at?"Online · "+new Date(d.submitted_at).toLocaleTimeString("vi-VN"):"Nội bộ"} · {data.profiles.find(p=>p.id===d.sales_rep_id)?.full_name}</small>}</td>
                 <td data-label="Đại lý">{d.dealer_name}</td>
                 <td data-label="Tổng gồm VAT"><strong>{money(d.grand_total)}</strong></td>
                 <td data-label="Duyệt giá">{requests.length?<Badge value={requests.find(a=>a.status!=="approved")?.status??"approved"}/>:"—"}</td>

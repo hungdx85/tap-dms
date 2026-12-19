@@ -17,7 +17,7 @@ const tabs=[
 ] as const;
 type Tab=typeof tabs[number]["key"];
 type Modal={kind:"edit"|"view"|"import"|"toggle";id?:string};
-export default function Directory({editable}:{editable:boolean}){
+export default function Directory({editable,admin}:{editable:boolean;admin:boolean}){
   const [data,setData]=useState<DirectoryData>();
   const [tab,setTab]=useState<Tab>("dealers");
   const [filter,setFilter]=useState(empty);
@@ -154,7 +154,7 @@ export default function Directory({editable}:{editable:boolean}){
           </div>
           <fieldset disabled={busy} className="min-w-0">
             {modal.kind==="import"&&<Importer data={data} save={save}/>}
-            {modal.kind==="view"&&dealer&&<Detail item={dealer} data={data} edit={editable?()=>open({kind:"edit",id:dealer.id}):undefined}/>}
+            {modal.kind==="view"&&dealer&&<>{admin&&<Access key={dealer.id} id={dealer.id}/>}<Detail item={dealer} data={data} edit={editable?()=>open({kind:"edit",id:dealer.id}):undefined}/></>}
             {modal.kind==="edit"&&(tab==="dealers"?<DealerForm item={dealer} data={data} save={save}/>:<GroupForm item={data[tab].find(row=>row.id===modal.id)} save={save}/>)}
             {modal.kind==="toggle"&&selected&&<>
               <p>{selected.is_active?"Ngừng hoạt động":"Kích hoạt lại"} {label} này?</p>
@@ -170,4 +170,35 @@ export default function Directory({editable}:{editable:boolean}){
       </Dialog.Portal>}
     </Dialog.Root>
   </div>;
+}
+
+type LinkState={enabled:boolean;active:boolean;email:string};
+async function access(id:string,op:string,uid=""){
+  const {data,error}=await createClient().rpc("dealer_access",{op,payload:{id,uid}});
+  if(error)throw Error(error.code==="P0001"?error.message:"Không thể xác minh quyền hoặc UID.");
+  return data as LinkState|null;
+}
+function Access({id}:{id:string}){
+  const [account,setAccount]=useState<LinkState|null>();
+  const [uid,setUid]=useState("");
+  const [error,setError]=useState("");
+  const [busy,setBusy]=useState(false);
+  useEffect(()=>{
+    let live=true;
+    access(id,"status").then(r=>{if(live)setAccount(r)}).catch(e=>{if(live)setError(e.message)});
+    return ()=>{live=false};
+  },[id]);
+  const op=account?account.enabled?"revoke":"activate":"link";
+  const label=account?account.enabled?"Thu hồi quyền":"Kích hoạt":"Liên kết UID";
+  return <section className="mb-4 rounded-xl border bg-blue-50 p-4">
+    <strong>Cổng đại lý</strong>
+    {account?<p>{account.email} · {!account.enabled?"Đã thu hồi":account.active?"Đang hoạt động":"Đại lý ngừng hoạt động"}</p>:
+      account===null?<input className="my-2 w-full rounded border bg-white p-2" placeholder="UID Supabase Auth đã xác minh" value={uid} onChange={e=>setUid(e.target.value.trim())}/>:null}
+    {account!==undefined&&<Button type="button" disabled={busy||(!account&&!uid)} onClick={async()=>{
+      if(!confirm(label+" cho đại lý này?"))return;
+      setBusy(true);setError("");
+      try{setAccount(await access(id,op,uid));}catch(e){setError((e as Error).message);}finally{setBusy(false);}
+    }}>{label}</Button>}
+    {error&&<p role="alert">{error}</p>}
+  </section>
 }

@@ -543,6 +543,7 @@ export type Database = {
           name: string
           origin: string
           part_number: string
+          portal_visible: boolean
           sku: string
           specifications: NonNullable<Json>
           unit: string
@@ -562,6 +563,7 @@ export type Database = {
           name: string
           origin?: string
           part_number?: string
+          portal_visible?: boolean
           sku: string
           specifications?: NonNullable<Json>
           unit: string
@@ -580,6 +582,7 @@ export type Database = {
           name?: string
           origin?: string
           part_number?: string
+          portal_visible?: boolean
           sku?: string
           specifications?: NonNullable<Json>
           unit?: string
@@ -934,12 +937,17 @@ export type Database = {
           id: string
           notes: string | null
           number: string
+          order_source: string
           payment_method: string
           payment_term_days: number
           quotation_id: string | null
+          rejection_reason: string | null
+          request_key: string | null
           revision: number
           sales_rep_id: string
           status: string
+          submitted_at: string | null
+          submitted_by: string | null
           subtotal: number
           updated_at: string
           vat_amount: number
@@ -958,12 +966,17 @@ export type Database = {
           id?: string
           notes?: string | null
           number?: string
+          order_source?: string
           payment_method: string
           payment_term_days: number
           quotation_id?: string | null
+          rejection_reason?: string | null
+          request_key?: string | null
           revision?: number
           sales_rep_id: string
           status?: string
+          submitted_at?: string | null
+          submitted_by?: string | null
           subtotal?: number
           updated_at?: string
           vat_amount?: number
@@ -981,12 +994,17 @@ export type Database = {
           id?: string
           notes?: string | null
           number?: string
+          order_source?: string
           payment_method?: string
           payment_term_days?: number
           quotation_id?: string | null
+          rejection_reason?: string | null
+          request_key?: string | null
           revision?: number
           sales_rep_id?: string
           status?: string
+          submitted_at?: string | null
+          submitted_by?: string | null
           subtotal?: number
           updated_at?: string
           vat_amount?: number
@@ -1395,6 +1413,9 @@ export type Database = {
         Args: { date_from: string; date_to: string }
         Returns: Json
       }
+      dealer_access: { Args: { op: string; payload: Json }; Returns: Json }
+      portal_action: { Args: { op: string; payload: Json }; Returns: Json }
+      portal_identity: { Args: Record<PropertyKey, never>; Returns: string }
       preview_identity: { Args: Record<PropertyKey, never>; Returns: Json }
       preview_role: { Args: Record<PropertyKey, never>; Returns: string }
       preview_store: {
@@ -1405,6 +1426,10 @@ export type Database = {
           owner_id?: string
           proof: string
         }
+        Returns: string
+      }
+      review_online_order: {
+        Args: { op: string; payload: Json }
         Returns: string
       }
       sales_action: { Args: { op: string; payload: Json }; Returns: Json }
