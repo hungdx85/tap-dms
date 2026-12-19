@@ -60,3 +60,10 @@ export function filterProducts(data:CatalogData,query:string,category:string,bra
 
 export const statusLabel=(on:boolean)=>on?"Đang kinh doanh":"Ngừng kinh doanh";
 export const bucket=()=>createClient().storage.from("product-images");
+
+export async function uploadImage(path:string,file:File) {
+  const storage=bucket();
+  const signed=await storage.createSignedUploadUrl(path,{upsert:false});
+  if(signed.error)return signed;
+  return storage.uploadToSignedUrl(path,signed.data.token,file,{upsert:false});
+}
