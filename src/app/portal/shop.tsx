@@ -130,7 +130,7 @@ function History({orders,selected,add}:{orders:Order[];selected?:string;add:Add}
     </section>)}</>
 }
 
-export default function Shop({page,selected,store,session}:{page:string;selected?:string;store:Store;session:string}){
+export default function Shop({page,selected,store,session,children}:{children?:React.ReactNode;page:string;selected?:string;store:Store;session:string}){
   const {profile:d,products,orders}=store;
   const [cart,setCart]=useState(store.cart);
   const [version,setVersion]=useState(store.version);
@@ -194,6 +194,7 @@ export default function Shop({page,selected,store,session}:{page:string;selected
       <div className="line"><small>{d.name}</small>{(page!=="san-pham"||selected)&&<Link prefetch={false} href={selected?"/portal/"+page:"/portal"}>← {page==="don-hang"&&selected?"Đơn hàng":"Sản phẩm"}</Link>}</div>
       {error?<div role="alert">{error} <button onClick={()=>location.reload()}>Tải lại</button></div>:
         notice&&<Link prefetch={false} role="status" href="/portal/gio-hang"><Check size={16}/>{notice} · Xem giỏ ›</Link>}
+      {children}
       <fieldset disabled={busy}>
         {page==="san-pham"&&(selected?item?<Article detail p={item} count={cart[item.id]||0} session={session} add={add}/>:<p>Sản phẩm không khả dụng.</p>:
           <Catalog {...{products,session,cart,add}}/>)}

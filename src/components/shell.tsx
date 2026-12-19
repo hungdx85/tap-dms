@@ -5,14 +5,14 @@ import Link from "./navigation-link";
 import { usePathname } from "next/navigation";
 import { NavigationFeedback } from "./navigation-loading";
 import { Dialog } from "radix-ui";
-import { FileText, ChartNoAxesCombined, ChevronRight, LayoutDashboard, Menu, Package, PanelLeft, Settings, ShoppingCart, Store, Tags, Warehouse, X } from "lucide-react";
+import { BookOpen, FileText, ChartNoAxesCombined, ChevronRight, LayoutDashboard, Menu, Package, PanelLeft, Settings, ShoppingCart, Store, Tags, Warehouse, X } from "lucide-react";
 import { modules } from "@/lib/modules";
 import { Accounts } from "./accounts";
 import { canVisit, type Preview } from "@/lib/preview";
 import { Brand } from "./brand";
 import { company } from "@/lib/company";
 
-const icons = [LayoutDashboard, Package, Store, Tags, FileText, ShoppingCart, Warehouse, ChartNoAxesCombined, Settings];
+const icons = [LayoutDashboard, Package, Store, Tags, FileText, ShoppingCart, Warehouse, ChartNoAxesCombined, Settings, BookOpen];
 
 function Navigation({ active, role }: { active: string; role:Preview["role"] }) {
   return <>

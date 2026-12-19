@@ -2,7 +2,7 @@
 
 import { createContext, useContext, useEffect, useLayoutEffect, useState } from "react";
 import { usePathname } from "next/navigation";
-import { Box, CircleUserRound, PackageCheck, ShoppingCart } from "lucide-react";
+import { BookOpen, Box, CircleUserRound, PackageCheck, ShoppingCart } from "lucide-react";
 import { Brand } from "@/components/brand";
 import Link from "@/components/navigation-link";
 import { NavigationFeedback } from "@/components/navigation-loading";
@@ -36,6 +36,7 @@ export function PortalFrame({children}:{children:React.ReactNode}) {
       <Link prefetch={false} href="/portal/san-pham" aria-current={page==="san-pham"}><Box/>Sản phẩm</Link>
       <Link prefetch={false} href="/portal/don-hang" aria-current={page==="don-hang"}><PackageCheck/>Đơn hàng</Link>
       <Link prefetch={false} href="/portal/gio-hang" aria-current={page==="gio-hang"||page==="dat-hang"}><ShoppingCart/>Giỏ ({summary?.count??"–"})</Link>
+      <Link prefetch={false} href="/portal/huong-dan" aria-current={page==="huong-dan"}><BookOpen/>Hướng dẫn sử dụng</Link>
       <Link prefetch={false} href="/portal/tai-khoan" aria-current={page==="tai-khoan"}><CircleUserRound/>{summary?.code??"Tài khoản"}</Link>
     </nav></header>
     <NavigationFeedback/>
