@@ -16,7 +16,7 @@ export function Accounts({preview}:{preview:Preview}) {
     let live=true;
     const channel=new BroadcastChannel("tap-accounts");
     function reload(){
-      document.documentElement.style.visibility="hidden";
+      document.documentElement.dataset.sessionChange="";
       window.location.reload();
     }
     channel.onmessage=reload;

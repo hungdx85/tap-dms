@@ -1,7 +1,9 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
-import Link from "next/link";
+import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
+import Link from "./navigation-link";
+import { usePathname } from "next/navigation";
+import { NavigationFeedback } from "./navigation-loading";
 import { Dialog } from "radix-ui";
 import { FileText, ChartNoAxesCombined, ChevronRight, LayoutDashboard, Menu, Package, PanelLeft, Settings, ShoppingCart, Store, Tags, Warehouse, X } from "lucide-react";
 import { modules } from "@/lib/modules";
@@ -29,7 +31,21 @@ function Navigation({ active, role }: { active: string; role:Preview["role"] }) 
   </>;
 }
 
-export function Shell({active,preview,children}:{active:string;preview:Preview;children:ReactNode}) {
+const Version = createContext("");
+
+export function OfficePage({version,children}:{version:string;children:ReactNode}) {
+  const current=useContext(Version);
+  useEffect(()=>{
+    if(version!==current){
+      document.documentElement.dataset.sessionChange="";
+      window.location.reload();
+    }
+  },[version,current]);
+  return version===current?children:null;
+}
+
+export function Shell({preview,children}:{preview:Preview;children:ReactNode}) {
+  const active=usePathname();
   const [compact,setCompact]=useState(false);
   const nav = <Navigation active={active} role={preview.role}/>;
   return <div data-preview={preview.version} className={"workspace"+(compact?" compact":"")}>
@@ -51,7 +67,10 @@ export function Shell({active,preview,children}:{active:string;preview:Preview;c
         <nav aria-label="Đường dẫn" className="crumb"><Link href="/">Trang chủ</Link><ChevronRight size={14}/><strong>{modules.find(m=>m.path===active)?.name}</strong></nav>
         <Accounts preview={preview}/>
       </header>
-      <main className="content">{children}</main>
+      <main className="content">
+        <NavigationFeedback/>
+        <Version.Provider value={preview.version}>{children}</Version.Provider>
+      </main>
     </div>
   </div>;
 }

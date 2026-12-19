@@ -1,10 +1,11 @@
 "use client";
 
 import {useEffect,useMemo,useState} from "react";
-import Link from "next/link";
+import Link from "@/components/navigation-link";
 import Image from "next/image";
-import {Box, Check, ChevronLeft, ChevronRight, CircleUserRound, PackageCheck, Search, ShoppingCart, Trash2} from "lucide-react";
-import {Brand} from "@/components/brand";
+import {Box, Check, ChevronLeft, ChevronRight, Search, ShoppingCart, Trash2} from "lucide-react";
+import {leavePortal} from "./leave";
+import {usePortalHeader} from "./portal-header";
 import {company} from "@/lib/company";
 import {amounts,money,payments,statuses} from "@/lib/sales-format";
 
@@ -149,15 +150,16 @@ export default function Shop({page,selected,store,session}:{page:string;selected
   const vat=rows.reduce((n,r)=>n+amounts(r.price??0,r.q,10).vat,0);
   const missing=rows.some(r=>r.price===undefined);
   const count=rows.reduce((n,r)=>n+r.q,0);
+  usePortalHeader(d.code,count);
   useEffect(()=>{
     const verify=async()=>{
       if(document.hidden)return;
       try{
         const res=await fetch("/auth/portal/status",{method:"POST",headers:{"Content-Type":"application/json","x-tap-version":session},body:"{}"});
-        if(!res.ok)location.replace("/portal/login");
+        if(!res.ok)leavePortal("/portal/login");
       }catch{setError("Mất kết nối. Vui lòng tải lại trang.");}
     };
-    const restore=(e:PageTransitionEvent)=>{if(e.persisted)location.reload()};
+    const restore=(e:PageTransitionEvent)=>{if(e.persisted){document.documentElement.dataset.sessionChange="";location.reload()}};
     window.addEventListener("pageshow",restore);
     document.addEventListener("visibilitychange",verify);
     const timer=setInterval(verify,60000);
@@ -169,10 +171,10 @@ export default function Shop({page,selected,store,session}:{page:string;selected
     try{
       const res=await fetch("/auth/portal/"+op,{method:"POST",headers:{"Content-Type":"application/json","x-tap-version":session},
         body:JSON.stringify({version,cart:next,payment,note,prices:Object.fromEntries(rows.map(r=>[r.id,r.price]))})});
-      if(res.status===403){location.replace("/portal/login");return}
+      if(res.status===403){leavePortal("/portal/login");return}
       const value=await res.json();
       if(!res.ok)throw Error(value.message);
-      if(op==="logout"){location.replace("/portal/login");return}
+      if(op==="logout"){leavePortal("/portal/login",true);return}
       if(op==="checkout"){location.replace("/portal/don-hang/"+value);return}
       if(next){setCart(next);setVersion(value);setNotice("Đã cập nhật giỏ hàng");}
     }catch(e){setError((e as Error).message);}
@@ -188,13 +190,6 @@ export default function Shop({page,selected,store,session}:{page:string;selected
     void save("cart",next);
   }
   return <>
-    <header><nav>
-      <Link prefetch={false} href="/portal"><Brand/></Link>
-      <Link prefetch={false} href="/portal/san-pham" aria-current={page==="san-pham"}><Box/>Sản phẩm</Link>
-      <Link prefetch={false} href="/portal/don-hang" aria-current={page==="don-hang"}><PackageCheck/>Đơn hàng</Link>
-      <Link prefetch={false} href="/portal/gio-hang" aria-current={page==="gio-hang"||checkout}><ShoppingCart/>Giỏ ({count})</Link>
-      <Link prefetch={false} href="/portal/tai-khoan" aria-current={page==="tai-khoan"}><CircleUserRound/>{d.code}</Link>
-    </nav></header>
     <main>
       <div className="line"><small>{d.name}</small>{(page!=="san-pham"||selected)&&<Link prefetch={false} href={selected?"/portal/"+page:"/portal"}>← {page==="don-hang"&&selected?"Đơn hàng":"Sản phẩm"}</Link>}</div>
       {error?<div role="alert">{error} <button onClick={()=>location.reload()}>Tải lại</button></div>:

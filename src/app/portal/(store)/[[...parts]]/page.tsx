@@ -1,6 +1,6 @@
 import { notFound, redirect } from "next/navigation";
 import { dealerVault } from "@/lib/supabase/portal";
-import Shop, {type Store} from "../shop";
+import Shop, {type Store} from "../../shop";
 
 export default async function Page({params}:PageProps<"/portal/[[...parts]]">){
   const {parts=[]}=await params;

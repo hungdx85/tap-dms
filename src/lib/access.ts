@@ -1,9 +1,11 @@
 import "server-only";
+import { cache } from "react";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { cookieName, findVault, snapshot, independentClient } from "./supabase/server";
 
-async function verifiedRequest() {
+// Share verification only within this server render (layout and page).
+const verifiedRequest = cache(async () => {
   const handle=(await cookies()).get(cookieName)?.value??"";
   const vault=await findVault(handle);
   const preview = vault && await snapshot(vault);
@@ -11,7 +13,7 @@ async function verifiedRequest() {
   const active=vault.entries.find(entry=>entry.uid===preview.id);
   if(!active)redirect("/login");
   return {handle,preview,active};
-}
+});
 
 export async function requirePreview(){
   return (await verifiedRequest()).preview;

@@ -11,7 +11,7 @@ export async function accountAction(action:string, version?:string, body:object=
       return (await res.json()).message || "Không thể cập nhật tài khoản.";
     }
     if (res.headers.has("x-tap-warning")) window.alert("Đã xóa phiên tại TAP. Chưa xác nhận được việc thu hồi phiên trên Supabase.");
-    document.documentElement.style.visibility="hidden";
+    document.documentElement.dataset.sessionChange="";
     const channel = new BroadcastChannel("tap-accounts");
     channel.postMessage("reload");
     channel.close();

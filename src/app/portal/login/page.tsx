@@ -1,4 +1,5 @@
 "use client";
+import {leavePortal} from "../leave";
 import {useState} from "react";
 import {Brand} from "@/components/brand";
 import {company} from "@/lib/company";
@@ -10,7 +11,7 @@ export default function Login(){
     e.preventDefault();setBusy(true);setError("");
     try{
       const res=await fetch("/auth/portal/login",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(Object.fromEntries(new FormData(e.currentTarget)))});
-      if(res.ok){location.replace("/portal");return;}
+      if(res.ok){leavePortal("/portal",true);return;}
       setError((await res.json()).message);
     }catch{setError("Kiểm tra kết nối và thử lại.");}
     setBusy(false);

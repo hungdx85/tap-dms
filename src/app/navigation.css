@@ -1,0 +1,64 @@
+/* One indicator spans the pending Link and the streamed Suspense fallback.
+   Removing both markers cancels CSS delays without a timer or router listener. */
+.nav-feedback { display:none;pointer-events:none }
+body:has([data-navigation-pending],.nav-skeleton) .nav-feedback { display:block }
+.nav-progress,.nav-mask { position:fixed;visibility:hidden }
+.nav-progress {
+  z-index:60;inset:0 0 auto;height:3px;background:#92b7ff42;overflow:hidden;
+  animation:nav-show 0s 150ms forwards;
+}
+.nav-progress::after {
+  content:"";display:block;width:38%;height:100%;background:#316bff;
+  animation:nav-travel 1.2s ease-in-out 150ms infinite;
+}
+.nav-mask {
+  z-index:8;inset:68px 0 0 var(--rail,0px);display:grid;place-items:center;
+  background:#f4f7fb5c;animation:nav-show 0s 500ms forwards;
+}
+.portal .nav-mask { top:76px }
+.nav-mask>div {
+  display:flex;align-items:center;gap:10px;border:1px solid #dfe7f2;
+  border-radius:14px;padding:12px 18px;background:#fff;color:#183669;
+  box-shadow:0 6px 24px #18366912;font-size:14px;font-weight:600;
+}
+.nav-mask i {
+  width:18px;height:18px;border:2px solid #dbe7ff;border-top-color:#316bff;
+  border-radius:50%;animation:nav-spin .8s linear infinite;
+}
+.nav-skeleton { min-height:60dvh;animation:nav-pulse 1.6s ease-in-out 150ms infinite }
+.nav-skeleton i { display:block;background:#e4ebf5;border-radius:6px;height:13px }
+.nav-skeleton .sk-title { width:min(220px,60%);height:32px;margin:6px 0 26px }
+.nav-skeleton .sk-search { height:42px;margin-bottom:22px }
+.sk-card { min-width:0;background:white;border:1px solid #e4e9f0;border-radius:16px;padding:20px }
+.sk-lines { display:grid;gap:16px;padding-block:10px }
+.sk-lines i:nth-child(odd) { width:62% }
+.sk-lines i:last-child { width:42% }
+.nav-skeleton .sk-chart { height:240px }
+.nav-skeleton .sk-photo { aspect-ratio:1.6;height:auto;margin-bottom:10px }
+.sk-row { display:grid;grid-template-columns:2fr 1fr 1fr .6fr;gap:8%;padding:22px 0;border-top:1px solid #edf0f5 }
+.sk-form { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px }
+.sk-form i:not(.sk-photo) { height:38px;width:100% }
+@keyframes nav-show { to { visibility:visible } }
+@keyframes nav-travel { from { transform:translateX(-100%) } to { transform:translateX(265%) } }
+@keyframes nav-spin { to { transform:rotate(360deg) } }
+@keyframes nav-pulse { 50% { opacity:.68 } }
+@media(max-width:960px){ .nav-mask { left:0 } }
+@media(max-width:860px){ .portal .nav-mask { top:120px } }
+@media(max-width:760px){
+  .nav-mask { top:60px }
+  .sk-card { padding:14px }
+  .sk-form { grid-template-columns:minmax(0,1fr) }
+  .sk-row { grid-template-columns:2fr 1fr;gap:12px 24px }
+}
+@media(prefers-reduced-motion:reduce){
+  .nav-skeleton,.nav-progress::after,.nav-mask i { animation:none }
+  .nav-progress::after { width:100% }
+}
+
+/* Full document navigation on identity changes must hide even portalled UI. */
+.session-cover { display:none }
+html[data-session-change] body > :not(.session-cover) { display:none!important }
+html[data-session-change] .session-cover {
+  display:grid;min-height:100dvh;place-items:center;background:#f4f7fb;
+  color:#183669;font-size:14px;font-weight:600;
+}
