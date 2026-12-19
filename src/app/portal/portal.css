@@ -75,4 +75,5 @@
  .portal .line {gap:7px}
  .portal .row8 .grow {flex-basis:65%}
  .portal nav {gap:4px}
+ .portal header nav a:not(:first-child) { flex:1; text-align:center; min-width:0; font-size:11px; align-self:flex-start; overflow-wrap:anywhere }
 }

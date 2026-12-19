@@ -5,8 +5,8 @@ import "./shell.css";
 import "./navigation.css";
 
 export const metadata: Metadata = {
-  title: company.app,
-  description: "Hệ thống quản lý phân phối thiết bị công nghệ của TAP.",
+  title: `${company.app} – Dealer Management System`,
+  description: "TAP DMS – Dealer Management System | Công ty Cổ phần Thiên An Phú",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

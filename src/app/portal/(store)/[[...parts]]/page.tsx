@@ -1,11 +1,13 @@
 import { notFound, redirect } from "next/navigation";
 import { dealerVault } from "@/lib/supabase/portal";
+import { library } from "@/lib/documents";
+import { DocumentLibrary } from "@/components/document-library";
 import Shop, {type Store} from "../../shop";
 
 export default async function Page({params}:PageProps<"/portal/[[...parts]]">){
   const {parts=[]}=await params;
   const [page="san-pham",key]=parts;
-  if(parts.length>2||!["san-pham","gio-hang","dat-hang","don-hang","tai-khoan"].includes(page)||
+  if(parts.length>2||!["san-pham","gio-hang","dat-hang","don-hang","tai-khoan","huong-dan"].includes(page)||
     (key&&!["san-pham","don-hang"].includes(page)))notFound();
   const session=await dealerVault();
   if(!session)redirect("/portal/login");
@@ -21,5 +23,7 @@ export default async function Page({params}:PageProps<"/portal/[[...parts]]">){
     .filter(p=>needed.has(p.id)||(page==="san-pham"&&(!key||key===p.sku)))
     .map(p=>page==="san-pham"&&key===p.sku?p:{...p,specifications:{},images:p.images.slice(0,1)});
   const store={...raw,orders,products};
-  return <Shop key={[session.version,store.version,...parts].join("/")} page={page} selected={key} session={session.version} store={store}/>;
+  return <Shop key={[session.version,store.version,...parts].join("/")} page={page} selected={key} session={session.version} store={store}>
+    {page==="huong-dan"&&<DocumentLibrary area="portal" documents={library("dealer")}/>}
+  </Shop>;
 }

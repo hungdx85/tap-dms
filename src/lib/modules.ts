@@ -8,4 +8,5 @@ export const modules = [
   { path: "/kho-hang", name: "Kho hàng" },
   { path: "/bao-cao", name: "Báo cáo" },
   { path: "/cai-dat", name: "Cài đặt" },
+  { path: "/tro-giup", name: "Trợ giúp & Tài liệu" },
 ];

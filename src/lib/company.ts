@@ -1,6 +1,6 @@
 export const company = {
   app: "TAP DMS",
-  name: "Công ty cổ phần Thiên An Phú",
+  name: "Công ty Cổ phần Thiên An Phú",
   international: "THIEN AN PHU JOIN STOCK COMPANY",
   address: "Số 27B Nguyễn Đình Chiểu, Phường Sài Gòn, TP. Hồ Chí Minh, Việt Nam.",
   previousAddress: "Phường Đa Kao, Quận 1.",
