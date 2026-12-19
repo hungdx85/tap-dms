@@ -22,7 +22,8 @@ function Navigation({ active, role }: { active: string; role:Preview["role"] }) 
         if(!canVisit(path,role))return null;
         const Icon = icons[index];
         return <div key={path}>
-          {(index === 0 || index === 1 || index === 7) && <p>{index === 0 ? "Không gian làm việc" : index === 1 ? "Kinh doanh" : "Hệ thống"}</p>}
+          {index === 1 && <p>Kinh doanh</p>}
+          {index === 7 && <p>Hệ thống</p>}
           <Link href={path} aria-current={active===path?"page":undefined} title={name} aria-label={name}><Icon size={19}/><span>{name}</span></Link>
         </div>;
       })}
