@@ -1,5 +1,5 @@
 import type { Tables, TablesInsert } from "@/lib/supabase/database.types";
-import { createClient } from "@/lib/supabase/client";
+import { createClient, reloadPanel } from "@/lib/supabase/client";
 
 export type Product = Tables<"products">;
 export type Category = Tables<"categories">;
@@ -22,27 +22,7 @@ export function check(error: {code?:string;message:string}|null) {
   throw Error("Không thể lưu hoặc đọc dữ liệu. Kiểm tra kết nối và phiên đăng nhập.");
 }
 
-async function pages<T>(fetchPage:(start:number,end:number)=>PromiseLike<{data:T[]|null;error:{message:string}|null}>) {
-  const all:T[]=[];
-  for (;;) {
-    const {data,error}=await fetchPage(all.length,all.length+499);
-    check(error);
-    if (!data) throw Error("Không thể tải danh sách.");
-    all.push(...data);
-    if (data.length<500) return all;
-  }
-}
-
-export async function loadCatalog():Promise<CatalogData> {
-  const db=createClient();
-  const [products,categories,brands,images]=await Promise.all([
-    pages((a,b)=>db.from("products").select().order("created_at",{ascending:false}).order("sku").range(a,b)),
-    pages((a,b)=>db.from("categories").select().order("name").order("id").range(a,b)),
-    pages((a,b)=>db.from("brands").select().order("name").order("id").range(a,b)),
-    pages((a,b)=>db.from("product_images").select().order("position").order("id").range(a,b)),
-  ]);
-  return {products,categories,brands,images};
-}
+export const loadCatalog=()=>reloadPanel("san-pham");
 
 export function tree(items: Category[],parent:string|null=null,depth=0): (Category & {depth:number})[] {
   return items.filter(c=>c.parent_id===parent).flatMap(c=>[{...c,depth},...tree(items,c.id,depth+1)]);

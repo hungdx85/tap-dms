@@ -1,5 +1,5 @@
 import type { Tables } from "@/lib/supabase/database.types";
-import { createClient } from "@/lib/supabase/client";
+import { reloadPanel } from "@/lib/supabase/client";
 
 export type Dealer = Tables<"dealers">;
 export type Group = Tables<"dealer_groups">;
@@ -43,25 +43,7 @@ export function check(error:{message:string;code?:string}|null) {
   throw Error("Không thể xử lý dữ liệu. Kiểm tra kết nối và phiên đăng nhập.");
 }
 
-async function all<T>(fetchRows:(start:number,end:number)=>PromiseLike<{data:T[]|null;error:{message:string}|null}>){
-  const rows:T[]=[];
-  for(;;){
-    const {data,error}=await fetchRows(rows.length,rows.length+499);
-    check(error);
-    if(!data)throw Error("Không tải được dữ liệu.");
-    rows.push(...data);
-    if(data.length<500)return rows;
-  }
-}
-export async function load():Promise<DirectoryData>{
-  const db=createClient();
-  const [dealers,groups,reps]=await Promise.all([
-    all((a,b)=>db.from("dealers").select().order("created_at",{ascending:false}).order("code").range(a,b)),
-    all((a,b)=>db.from("dealer_groups").select().order("name").order("id").range(a,b)),
-    all((a,b)=>db.from("profiles").select("id,full_name,is_active").order("full_name").order("id").range(a,b)),
-  ]);
-  return {dealers,groups,reps};
-}
+export const load=()=>reloadPanel("dai-ly");
 
 export function duplicates(rows:Pick<Draft,"phone"|"tax_code">[],phone:string|null,tax:string|null){
   const clean=(value:string|null)=>value?.replace(/[\s().-]/g,"");

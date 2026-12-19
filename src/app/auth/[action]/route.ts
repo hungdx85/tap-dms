@@ -1,3 +1,4 @@
+import { panels, type Panel } from "@/lib/supabase/panels";
 import { NextResponse, type NextRequest } from "next/server";
 import { relay } from "@/lib/supabase/request";
 import {
@@ -40,12 +41,26 @@ export async function POST(request:NextRequest,context:RouteContext<"/auth/[acti
   const handle=request.cookies.get(cookieName)?.value??"";
   const version=request.headers.get("x-tap-version");
   try{
-    if(action==="data"||action==="status"){
+    if(action==="data"||action==="status"||action==="panel"||action==="thumbnails"){
       const vault=await findVault(handle);
       const active=vault&&getActive(vault);
       if(!active||vault.version!==version||!(await identify(active)))return stale();
       if(action==="status")return reply(200);
-      const response=await relay(request,active);
+      let response:Response;
+      if(action==="thumbnails"){
+        const {paths}=await request.json();
+        const valid=/^[0-9a-f-]{36}\/[0-9a-f-]{36}\.(jpg|webp|png)$/;
+        if(!Array.isArray(paths)||!paths.length||paths.length>30||
+          paths.some(p=>typeof p!=="string"||!valid.test(p)))return reply(400);
+        const {data,error}=await independentClient(active.access).storage
+          .from("product-images").createSignedUrls(paths,600);
+        if(error)return unavailable();
+        response=NextResponse.json(data.map(item=>item.error?null:item.signedUrl));
+      }else if(action==="panel"){
+        const {panel}=await request.json();
+        if(typeof panel!=="string"||!Object.hasOwn(panels,panel))return reply(400);
+        response=NextResponse.json(await panels[panel as Panel](independentClient(active.access)));
+      }else response=await relay(request,active);
       if((await findVault(handle))?.version!==version)return stale();
       response.headers.set("Cache-Control","private, no-store");
       return response;
@@ -103,8 +118,9 @@ export async function POST(request:NextRequest,context:RouteContext<"/auth/[acti
       if(action==="switch"){
         const current=getActive(vault);
         const target=vault.entries.find(e=>e.uid===body?.id);
-        if(!current||!(await identify(current)))return stale();
-        if(!target||!(await identify(target)))return reply(403,"Phiên hết hạn. Vui lòng thêm lại tài khoản.");
+        const [from,to]=await Promise.all([current&&identify(current),target&&identify(target)]);
+        if(!from)return stale();
+        if(!target||!to)return reply(403,"Phiên hết hạn. Vui lòng thêm lại tài khoản.");
         vault.active=target.uid;
       }else{
         const id=action==="remove"?body?.id:vault.active;

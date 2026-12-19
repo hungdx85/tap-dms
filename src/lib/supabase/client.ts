@@ -1,3 +1,4 @@
+import type { Panel, PanelData } from "./panels";
 import "client-only";
 import { createClient as sdk } from "@supabase/supabase-js";
 import type { Database } from "./database.types";
@@ -34,4 +35,16 @@ export function createClient() {
       },
     },
   });
+}
+
+export async function reloadPanel<K extends Panel>(panel:K):Promise<PanelData<K>>{
+  const version=document.querySelector<HTMLElement>("[data-preview]")?.dataset.preview;
+  if(!version)throw Error("Thiếu phiên.");
+  const response=await fetch("/auth/panel",{
+    method:"POST",cache:"no-store",headers:{"content-type":"application/json","x-tap-version":version},
+    body:JSON.stringify({panel})
+  });
+  if(response.headers.has("x-tap-expired"))location.reload();
+  if(!response.ok)throw Error("Không tải được dữ liệu.");
+  return response.json();
 }

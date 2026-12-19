@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { credentials, exclusive, findVault, independentClient, lifetime, register, revoke } from "@/lib/supabase/server";
-import { dealerCookie, dealerSession } from "@/lib/supabase/portal";
+import { dealerCookie, dealerSession, dealerVault } from "@/lib/supabase/portal";
 
 const headers={"Cache-Control":"private, no-store","X-Content-Type-Options":"nosniff"};
 const deny=(status=403,message="Phiên không hợp lệ.")=>NextResponse.json({message},{status,headers});
@@ -52,11 +52,11 @@ export async function POST(req:NextRequest,ctx:RouteContext<"/auth/portal/[op]">
       return changed("");
     }
     if(!["cart","checkout","status"].includes(op))return deny();
-    const session=await dealerSession();
+    const session=op==="status"?await dealerSession():await dealerVault();
     if(!session||version!==session.version)return deny();
     if(op==="status")return NextResponse.json(true,{headers});
-    const {data,error}=await session.client.rpc("portal_action",{op,payload:body});
-    if(error)return deny(error.code==="42501"?403:409,error.code==="P0001"?error.message:"Không thể lưu. Vui lòng tải lại.");
+    const {data,error,status}=await session.client.rpc("portal_action",{op,payload:body});
+    if(error)return deny(status===401||status===403||error.code==="42501"?403:409,error.code==="P0001"?error.message:"Không thể lưu. Vui lòng tải lại.");
     if((await findVault(session.handle))?.version!==version)return deny();
     return NextResponse.json(data,{headers});
   }catch{return deny(503,"Không thể kết nối. Vui lòng thử lại.");}

@@ -1,11 +1,12 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { roles, type Account } from "@/lib/preview";
+import { reloadPanel } from "@/lib/supabase/client";
 import Link from "next/link";
 import { ArrowLeft, Download, Plus, RefreshCw, Upload } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { action, approval, lines, readiness, date, listState, load, match, money, scopes, state, statuses, type Data, type Run } from "./data";
+import { action, approval, lines, readiness, date, listState, match, money, scopes, state, statuses, type Data, type Run } from "./data";
 import { Badge } from "./common";
 import { download } from "./excel";
 import { PriceImport, Prices, Simulator } from "./prices";
@@ -13,9 +14,9 @@ import { Detail, Reviews } from "./detail";
 import { Editor } from "./editor";
 
 type View="list"|"form"|"view"|"lookup"|"reviews"|"import";
-export default function Sales({route,account}:{route:string;account:Account}){
+export default function Sales({initial,route,account}:{initial:Data;route:"bang-gia"|"bao-gia"|"don-hang";account:Account}){
   const manager=account.role!=="sales";
-  const [data,setData]=useState<Data>();
+  const [data,setData]=useState<Data|undefined>(initial);
   const [view,setView]=useState<View>("list");
   const [selected,setSelected]=useState("");
   const [query,setQuery]=useState("");
@@ -24,11 +25,6 @@ export default function Sales({route,account}:{route:string;account:Account}){
   const [error,setError]=useState("");
   const [notice,setNotice]=useState("");
   const [busy,setBusy]=useState(false);
-  useEffect(()=>{
-    let live=true;
-    load().then(d=>{if(live)setData(d)}).catch(()=>{if(live)setError("Không tải được dữ liệu bán hàng.")});
-    return ()=>{live=false};
-  },[]);
   if(!data)return <div className="panel">{error||"Đang tải dữ liệu…"} {error&&<Button onClick={()=>location.reload()}>Thử lại</Button>}</div>;
   const pricing=route==="bang-gia";
   const quote=route==="bao-gia";
@@ -44,7 +40,7 @@ export default function Sales({route,account}:{route:string;account:Account}){
     setBusy(true);setError("");setNotice("");
     try{
       const id=await action(op,payload);
-      const updated=await load().catch(()=>null);
+      const updated=await reloadPanel(route).catch(()=>null);
       if(!updated){setData(undefined);setError("Đã ghi dữ liệu. Tải lại để xem kết quả.");return;}
       setData(updated);
       if(op==="convert"){

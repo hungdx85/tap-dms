@@ -1,3 +1,4 @@
+import { panels } from "@/lib/supabase/panels";
 import Inventory from "../_sales/inventory";
 import Sales from "../_sales/sales";
 import "../san-pham/products.css";
@@ -9,18 +10,22 @@ import { ArrowLeft, Construction } from "lucide-react";
 import { Shell } from "@/components/shell";
 import { Button } from "@/components/ui/button";
 import { modules } from "@/lib/modules";
-import { requirePreview } from "@/lib/access";
+import { requirePreview, withPreview } from "@/lib/access";
 
 export default async function ModulePage({params}:PageProps<"/[module]">) {
   const { module: slug } = await params;
   const current = modules.find(item=>item.path === "/"+slug);
   if (!current) notFound();
-  const preview = await requirePreview();
-  if (!canVisit(current.path, preview.role)) redirect("/");
-  if(slug==="kho-hang")return <Shell active={current.path} preview={preview}><Inventory manage={preview.role!=="sales"}/></Shell>;
-  if(slug==="bang-gia"||slug==="bao-gia"||slug==="don-hang"){
-    return <Shell active={current.path} preview={preview}><Sales key={slug} route={slug} account={preview}/></Shell>;
+  if(slug==="kho-hang"){
+    const {preview,initial}=await withPreview(panels[slug]);
+    return <Shell active={current.path} preview={preview}><Inventory initial={initial} manage={preview.role!=="sales"}/></Shell>;
   }
+  if(slug==="bang-gia"||slug==="bao-gia"||slug==="don-hang"){
+    const {preview,initial}=await withPreview(panels[slug]);
+    return <Shell active={current.path} preview={preview}><Sales initial={initial} key={slug} route={slug} account={preview}/></Shell>;
+  }
+  const preview=await requirePreview();
+  if (!canVisit(current.path, preview.role)) redirect("/");
   return <Shell active={current.path} preview={preview}>
     <h1>{current.name}</h1>
     <section className="panel mt-6 flex min-h-80 flex-col items-center justify-center gap-4 text-center">
