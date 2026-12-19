@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
+import { company } from "@/lib/company";
 import "./globals.css";
+import "./shell.css";
 
 export const metadata: Metadata = {
-  title: "TAP DMS",
+  title: company.app,
   description: "Hệ thống quản lý phân phối thiết bị công nghệ của TAP.",
 };
 
