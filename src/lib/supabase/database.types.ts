@@ -1395,7 +1395,18 @@ export type Database = {
         Args: { date_from: string; date_to: string }
         Returns: Json
       }
+      preview_identity: { Args: Record<PropertyKey, never>; Returns: Json }
       preview_role: { Args: Record<PropertyKey, never>; Returns: string }
+      preview_store: {
+        Args: {
+          ciphertext?: string
+          next_proof?: string
+          op: string
+          owner_id?: string
+          proof: string
+        }
+        Returns: string
+      }
       sales_action: { Args: { op: string; payload: Json }; Returns: Json }
       save_product_gallery: {
         Args: { cover: string; item: string; paths: string[] }
