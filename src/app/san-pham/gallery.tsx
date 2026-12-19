@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { ArrowLeft, ArrowRight, ImagePlus, Star, Trash2, Laptop, Printer, Monitor, Cpu, Mouse, Keyboard, HardDrive, PcCase, Package, MonitorCog, Boxes, PrinterCheck, Cable } from "lucide-react";
-import { bucket, check, type Photo } from "./data";
+import { bucket, uploadImage, check, type Photo } from "./data";
 import { createClient } from "@/lib/supabase/client";
 
 export type Entry={path:string;file?:File;primary:boolean};
@@ -125,7 +125,7 @@ export async function saveGallery(id:string,entries:Entry[],old:Photo[]) {
   try {
     for(const [i,entry] of entries.entries()){
       if(!entry.file)continue;
-      const {error}=await bucket().upload(paths[i],entry.file);
+      const {error}=await uploadImage(paths[i],entry.file);
       if(error)throw Error("Không tải được ảnh.");
       uploaded.push(paths[i]);
     }

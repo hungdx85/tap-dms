@@ -81,9 +81,11 @@ export function Editor({data,run,quote,item}:Props&{quote:boolean;item?:Document
     <p>VAT mặc định 10% chỉ dùng minh họa. Chỉnh theo từng dòng. Thuế được làm tròn đến đồng gần nhất, từ 0,5 đồng làm tròn lên.</p>
     {calculated.map(({r,applied,expected,adjusted,total,vat})=>{
       const p=data.products.find(p=>p.id===r.id);
+      const available=data.balances.find(b=>b.product_id===r.id)?.available_quantity??0;
       return <div className="sale-line" key={r.id}>
         <div className="sales-bar"><strong>{p?.sku} · {p?.name}</strong>
           <button type="button" title="Bỏ sản phẩm" onClick={()=>setRows(rows.filter(x=>x!==r))}><Trash2 size={17}/></button></div>
+        {!quote&&<p>Khả dụng {available} · Yêu cầu {r.qty} {r.qty>available&&<strong className="text-amber-700"> · Thiếu {r.qty-available}, có thể xác nhận để chờ hàng</strong>}</p>}
         {expected?<small>{expected.price_code} · Từ {expected.min_quantity} {p?.unit} · Giá hệ thống {money(expected.system_price)}</small>:
           <small>{!buyer?"Chọn đại lý để tra giá":expected===null?"Không có giá hợp lệ hoặc mất kết nối.":"Đang tính giá…"}</small>}
         <div className="fields">

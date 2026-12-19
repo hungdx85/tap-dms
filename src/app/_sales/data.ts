@@ -28,7 +28,7 @@ export const match=(q:string,...parts:string[])=>{
   return plain(parts.join(" ")).includes(plain(q.trim()));
 };
 
-async function pages<T>(query:(a:number,b:number)=>PromiseLike<{data:T[]|null;error:unknown}>){
+export async function pages<T>(query:(a:number,b:number)=>PromiseLike<{data:T[]|null;error:unknown}>){
   const rows:T[]=[];
   for(;;){
     const {data,error}=await query(rows.length,rows.length+499);
@@ -37,9 +37,22 @@ async function pages<T>(query:(a:number,b:number)=>PromiseLike<{data:T[]|null;er
     if(data.length<500)return rows;
   }
 }
+export function stockQueries(client:ReturnType<typeof createClient>){
+  return [
+    pages((a,b)=>client.from("inventory_balances").select().order("product_id").range(a,b)),
+    pages((a,b)=>client.from("stock_reservations").select().order("confirmed_at").order("sales_order_id").order("sales_order_item_id").range(a,b))
+  ] as const;
+}
+
+export function readiness(data:Data,id:string){
+  const rows=data.reservations.filter(r=>r.sales_order_id===id&&r.status==="active");
+  const missing=rows.reduce((sum,r)=>sum+r.backorder_quantity,0);
+  return rows.length ? missing ? "Chờ "+missing+" SP" : "Đủ hàng" : "";
+}
+
 export async function load(){
   const client=createClient();
-  const [lists,tiers,quotes,orders,quoteItems,orderItems,approvals,products,dealers,groups,profiles]=await Promise.all([
+  const [lists,tiers,quotes,orders,quoteItems,orderItems,approvals,products,dealers,groups,profiles,balances,reservations]=await Promise.all([
     pages((a,b)=>client.from("price_lists").select().order("code").range(a,b)),
     pages((a,b)=>client.from("price_list_items").select().eq("is_active",true).order("id").range(a,b)),
     pages((a,b)=>client.from("quotations").select().order("created_at",{ascending:false}).order("number",{ascending:false}).range(a,b)),
@@ -50,9 +63,10 @@ export async function load(){
     pages((a,b)=>client.from("products").select("id,name,sku,unit,is_active").order("sku").range(a,b)),
     pages((a,b)=>client.from("dealers").select("id,name,code,sales_rep_id,phone,address,ward,province,payment_term_days,is_active").order("code").range(a,b)),
     pages((a,b)=>client.from("dealer_groups").select("id,name,code,is_active").order("code").range(a,b)),
-    pages((a,b)=>client.from("profiles").select("id,full_name").order("id").range(a,b))
+    pages((a,b)=>client.from("profiles").select("id,full_name").order("id").range(a,b)),
+    ...stockQueries(client)
   ]);
-  return {lists,tiers,quotes,orders,quoteItems,orderItems,approvals,products,dealers,groups,profiles};
+  return {lists,tiers,quotes,orders,quoteItems,orderItems,approvals,products,dealers,groups,profiles,balances,reservations};
 }
 export type Data=Awaited<ReturnType<typeof load>>;
 export type Run=(op:string,payload:Json,message:string)=>Promise<void>;
@@ -65,7 +79,10 @@ export function approval(data:Data,line:Item){
     ("source_item_id" in line && line.source_item_id && a.quotation_item_id===line.source_item_id));
 }
 export async function action(op:string,payload:Json){
-  const {data,error}=await createClient().rpc("sales_action",{op,payload});
+  const client=createClient();
+  const {data,error}=op.startsWith("stock.")
+    ?await client.rpc("stock_action",{op:op.slice(6),payload})
+    :await client.rpc("sales_action",{op,payload});
   if(error){
     if(error.code==="P0001")throw Error(error.message);
     if(error.code==="23505")throw Error("Trùng mã hoặc sản phẩm. Kiểm tra lại dữ liệu.");

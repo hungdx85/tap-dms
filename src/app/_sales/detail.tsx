@@ -3,9 +3,9 @@ import { Button } from "@/components/ui/button";
 import { company } from "@/lib/company";
 import { Badge } from "./common";
 import { Totals } from "./editor";
-import { approval, date, lines, lookup, money, payments, state, type DocumentRow, type Price, type Props } from "./data";
+import { approval, date, lines, readiness, lookup, money, payments, state, type DocumentRow, type Price, type Props } from "./data";
 
-export function Detail({data,item,uid,run,edit}:Props&{item:DocumentRow;edit:()=>void}){
+export function Detail({data,item,uid,manager,run,edit}:Props&{item:DocumentRow;edit:()=>void}){
   const [checking,setChecking]=useState(false);
   const [error,setError]=useState("");
   const quote="expires_on" in item;
@@ -15,6 +15,10 @@ export function Detail({data,item,uid,run,edit}:Props&{item:DocumentRow;edit:()=
   const blocked=requests.some(a=>a&&a.status!=="approved");
   const source="quotation_id" in item&&data.quotes.find(q=>q.id===item.quotation_id);
   const target=quote&&data.orders.find(o=>o.quotation_id===item.id);
+  const ready=readiness(data,item.id);
+  function move(op:string,message:string){
+    if(window.confirm(message+" cho đơn "+item.number+"?"))void run("stock."+op,{id:item.id},message+" thành công.");
+  }
   const ref={kind:quote?"QT":"SO",id:item.id,revision:item.revision};
   async function issue(){
     setChecking(true);setError("");
@@ -48,6 +52,8 @@ export function Detail({data,item,uid,run,edit}:Props&{item:DocumentRow;edit:()=
     <div className="overflow-x-auto"><table><thead><tr>{["Sản phẩm","SL","Đơn giá","Trước VAT","VAT","Thành tiền"].map(t=><th key={t}>{t}</th>)}</tr></thead>
       <tbody>{rows.map((i,k)=><tr key={i.id}>
         <td>{i.name}<small>{i.sku} · {i.unit}</small>
+          {!quote&&data.reservations.filter(r=>r.sales_order_item_id===i.id).map(r=>
+          <small key={r.id}>{r.status==="active"?"Đã giữ "+r.allocated_quantity+" · Chờ "+r.backorder_quantity:r.status==="fulfilled"?"Đã xuất "+r.fulfilled_quantity:"Đã hủy giữ hàng"}</small>)}
           <div className="internal"><small>{i.price_code} · Từ {i.min_quantity} · {money(i.system_price)}</small>
           {requests[k]&&<><Badge value={requests[k].status}/><small>{requests[k].reason} {requests[k].review_notes}</small></>}</div>
         </td><td>{i.quantity}</td><td>{money(i.unit_price)}</td><td>{money(i.subtotal)}</td>
@@ -56,8 +62,17 @@ export function Detail({data,item,uid,run,edit}:Props&{item:DocumentRow;edit:()=
     <Totals net={item.subtotal} vat={item.vat_amount}/>
     <p className="whitespace-pre-line">{item.notes}</p>
     <small>Bản thử nghiệm · Đơn giá chưa VAT · Thuế suất minh họa, không phải hóa đơn.</small>
+    {ready&&<p className="internal">Kho trung tâm · <strong>{ready}</strong></p>}
     {error&&<p role="alert">{error}</p>}
     <div className="buttons internal">
+      {!quote&&manager&&<>
+        {status==="confirmed"&&ready==="Đủ hàng"&&<Button className="primary" onClick={()=>move("process","Tiếp nhận xử lý kho")}>Xử lý kho</Button>}
+        {status==="processing"&&<>
+          <Button variant="outline" onClick={()=>move("unprocess","Dừng xử lý kho")}>Dừng xử lý</Button>
+          <Button className="primary" onClick={()=>move("issue","Xuất toàn bộ và giao hàng")}>Xuất kho & giao hàng</Button>
+        </>}
+        {status==="shipping"&&<Button className="primary" onClick={()=>move("complete","Xác nhận đã giao")}>Hoàn tất giao hàng</Button>}
+      </>}
       {item.created_by===uid&&<>
         {["draft","pending_price_approval"].includes(status)&&<Button variant="outline" onClick={edit}>Chỉnh sửa</Button>}
         {status==="draft"&&<Button disabled={blocked||checking} className="primary" onClick={issue}>{checking?"Đang tra giá…":quote?"Phát hành báo giá":"Xác nhận đơn"}</Button>}

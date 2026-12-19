@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Plus, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { createClient } from "@/lib/supabase/client";
-import { bucket, check, tree, type Product, type Brand, type Category, type CatalogData, type Save } from "./data";
+import { bucket, uploadImage, check, tree, type Product, type Brand, type Category, type CatalogData, type Save } from "./data";
 import { GalleryEditor, saveGallery, Thumbnail, validateImage, type Entry } from "./gallery";
 
 function get(form:FormData,name:string) {
@@ -30,7 +30,7 @@ export function DirectoryForm({kind,item,categories,save}:{kind:"categories"|"br
       if(file){
         try{path=id+"/"+await validateImage(file);}
         catch{throw Error("Chọn ảnh JPEG, PNG hoặc WebP hợp lệ, tối đa 5 MB.");}
-        check((await bucket().upload(path,file)).error);
+        check((await uploadImage(path,file)).error);
       }
       const db=createClient();
       const category={...row,parent_id:get(form,"parent_id")||null,image_path:file===undefined?undefined:path};
