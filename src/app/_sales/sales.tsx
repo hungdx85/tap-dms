@@ -5,7 +5,7 @@ import { roles, type Account } from "@/lib/preview";
 import Link from "next/link";
 import { ArrowLeft, Download, Plus, RefreshCw, Upload } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { action, approval, lines, date, listState, load, match, money, scopes, state, statuses, type Data, type Run } from "./data";
+import { action, approval, lines, readiness, date, listState, load, match, money, scopes, state, statuses, type Data, type Run } from "./data";
 import { Badge } from "./common";
 import { download } from "./excel";
 import { PriceImport, Prices, Simulator } from "./prices";
@@ -64,7 +64,7 @@ export default function Sales({route,account}:{route:string;account:Account}){
   const count=pricing?lists.length:documents.length;
   const start=(page-1)*10;
   const options=pricing?["standard","dealer_group","dealer","active","inactive","expired","future"]:
-    quote?["draft","sent","accepted","rejected","expired","converted","cancelled"]:["draft","pending_price_approval","confirmed","cancelled"];
+    quote?["draft","sent","accepted","rejected","expired","converted","cancelled"]:["draft","pending_price_approval","confirmed","processing","shipping","completed","cancelled"];
   const pending=data.approvals.filter(a=>a.status==="pending").length;
   return <div className={"catalog sales "+(view==="view"?"printing":"")}>
     <div className="sales-bar internal">
@@ -117,7 +117,7 @@ export default function Sales({route,account}:{route:string;account:Account}){
                 <td data-label="Đại lý">{d.dealer_name}</td>
                 <td data-label="Tổng gồm VAT"><strong>{money(d.grand_total)}</strong></td>
                 <td data-label="Duyệt giá">{requests.length?<Badge value={requests.find(a=>a.status!=="approved")?.status??"approved"}/>:"—"}</td>
-                <td><Badge value={state(d)}/></td><td><button onClick={()=>open("view",d.id)}>Chi tiết</button></td>
+                <td><Badge value={state(d)}/>{!quote&&<small>{readiness(data,d.id)}</small>}</td><td><button onClick={()=>open("view",d.id)}>Chi tiết</button></td>
               </tr>;
             })}
           </tbody></table></div>

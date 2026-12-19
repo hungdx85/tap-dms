@@ -1,3 +1,4 @@
+import Inventory from "../_sales/inventory";
 import Sales from "../_sales/sales";
 import "../san-pham/products.css";
 import "../_sales/sales.css";
@@ -16,6 +17,7 @@ export default async function ModulePage({params}:PageProps<"/[module]">) {
   if (!current) notFound();
   const preview = await requirePreview();
   if (!canVisit(current.path, preview.role)) redirect("/");
+  if(slug==="kho-hang")return <Shell active={current.path} preview={preview}><Inventory manage={preview.role!=="sales"}/></Shell>;
   if(slug==="bang-gia"||slug==="bao-gia"||slug==="don-hang"){
     return <Shell active={current.path} preview={preview}><Sales key={slug} route={slug} account={preview}/></Shell>;
   }

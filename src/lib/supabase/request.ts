@@ -8,8 +8,8 @@ export async function relay(request: NextRequest, entry: Entry) {
   const method = request.headers.get("x-tap-method") ?? "";
   const path = request.headers.get("x-tap-path") ?? "";
   const endpoint = path.split("?")[0];
-  const table = /^\/rest\/v1\/(products|categories|brands|product_images|profiles|dealers|dealer_groups|price_lists|price_list_items|quotations|quotation_items|sales_orders|sales_order_items|price_approvals)$/;
-  const rpc = /^\/rest\/v1\/rpc\/(sales_action|save_product_gallery)$/;
+  const table = /^\/rest\/v1\/(products|categories|brands|product_images|profiles|dealers|dealer_groups|price_lists|price_list_items|quotations|quotation_items|sales_orders|sales_order_items|price_approvals|warehouses|inventory_balances|stock_documents|stock_document_items|stock_movements|stock_reservations)$/;
+  const rpc = /^\/rest\/v1\/rpc\/(business_summary|stock_action|sales_action|save_product_gallery)$/;
   const image = /^\/storage\/v1\/object\/(sign\/)?product-images\/[0-9a-f-]{36}\/[0-9a-f-]{36}\.(jpg|webp|png)$/;
   if (!((table.test(endpoint) && ["GET","POST","PATCH"].includes(method)) ||
     (method === "POST" && (rpc.test(endpoint) || image.test(endpoint))) ||

@@ -1,114 +1,100 @@
 "use client";
 
-import { useState } from "react";
 import Link from "next/link";
-import { ArrowDownRight, ArrowRight, ArrowUpRight, CalendarDays, ChevronDown, Coins, Database, Laptop, Monitor, Package, Printer, ShoppingCart, Store } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
+import { useEffect, useState } from "react";
+import { Boxes, CircleCheckBig, ClipboardList, RefreshCw, ShoppingCart } from "lucide-react";
+import { createClient } from "@/lib/supabase/client";
+import { date, money, statuses, today } from "@/app/_sales/data";
+import { provinceLabel } from "@/app/dai-ly/geography";
 
-// Synthetic snapshot, daily sales in millions of VND.
-const daily = [72,103,88,138,95,124,153,110,128,92,149,168,127,174,121,145,104,173,197,155,201,145,192,138,210,186,241,218];
-const dates = daily.map((_, i) => {
-  const date = new Date(Date.UTC(2026, 10, 22 + i));
-  return [date.getUTCDate(), date.getUTCMonth() + 1]
-    .map(value => String(value).padStart(2, "0")).join("/");
-});
-const statuses = ["Hoàn thành","Đang giao","Chờ xử lý","Đã hủy"];
-const orders = [
-  ["DH-1286","Tin học An Phú",32800000,1],
-  ["DH-1285","Minh Khang Computer",18600000,2],
-  ["DH-1284","Điện máy Sao Việt",54750000,0],
-  ["DH-1283","Công nghệ Nam Long",26990000,1],
-  ["DH-1282","Việt Thành PC",41200000,0],
-] as const;
-const products = [
-  {name:"Dell Inspiron 15 3530",icon:Laptop,qty:86},
-  {name:"LG UltraGear 24GN60R",icon:Monitor,qty:72},
-  {name:"HP ProBook 440 G10",icon:Laptop,qty:61},
-  {name:"Canon LBP 2900",icon:Printer,qty:48},
-];
-const amount = (n:number)=> n.toLocaleString("vi-VN");
-const money = (n:number)=>n.toLocaleString("vi-VN",{style:"currency",currency:"VND"});
-const sum = (a:number[])=>a.reduce((s,x)=>s+x,0);
-function points(values:number[],width:number,height:number,max:number) {
-  return values.map((v,i)=>[i*width/(values.length-1), height-v*height/max]);
-}
-
-function Trend({days}:{days:number}) {
-  const [hover,setHover]=useState<number|null>(null);
-  const current=daily.slice(-days), previous=daily.slice(-days*2,-days);
-  const coords=points(current,600,200,300);
-  const labels=dates.slice(-days);
+type Row={label:string;value:number;dealers?:number};
+type Summary={
+  confirmed:number; completed:number; orders:number; quotes:number; pending:number;
+  products:number; dealers:number; available:number; waiting:number;
+  trend:Row[]|null; top:Row[]|null; statuses:Row[]|null; categories:Row[]|null;
+  clients:Row[]|null; cities:Row[]|null; low:Row[]|null;
+};
+function Chart({title,rows,currency=false,color="#316bff"}:{title:string;rows:Row[]|null;currency?:boolean;color?:string}){
+  const max=Math.max(1,...(rows??[]).map(r=>r.value));
   return <section className="panel">
-    <div className="panel-heading"><h2>Xu hướng doanh số</h2><span>Triệu đồng</span></div>
-    <div className="legend"><span><i/>Kỳ này</span><span><i/>Kỳ trước</span></div>
-    <div className="plot" onMouseLeave={()=>setHover(null)}>
-      {[300,225,150,75,0].map((n,i)=><div key={n} className="gridline" style={{top:i*25+"%"}}><span>{n}</span></div>)}
-      <svg viewBox="0 0 600 200" preserveAspectRatio="none" aria-hidden>
-        <defs><linearGradient id="area" x2="0" y2="1"><stop stopColor="#407dff" stopOpacity=".23"/><stop offset="1" stopColor="#407dff" stopOpacity=".01"/></linearGradient></defs>
-        <polygon points={`0,200 ${coords.join(" ")} 600,200`} fill="url(#area)"/>
-        <polyline points={points(previous,600,200,300).join(" ")} stroke="#9fb1cd" strokeDasharray="6 6" strokeWidth="2" fill="none"/>
-        <polyline points={coords.join(" ")} stroke="#316bff" strokeWidth="3" strokeLinejoin="round" fill="none"/>
-      </svg>
-      {coords.map(([x,y],i)=><button type="button" key={i} className="dot" style={{left:x/6+"%",top:y/2+"%"}} aria-label={labels[i]+": "+current[i]+" triệu đồng"} onFocus={()=>setHover(i)} onBlur={()=>setHover(null)} onMouseEnter={()=>setHover(i)} onClick={()=>setHover(i)}>
-        {hover===i && <span className={i===0?"first":i===days-1?"last":""}>{labels[i]} · {current[i]} tr / {previous[i]} tr</span>}
-      </button>)}
-      {labels.map((label,i)=>(days===7||i%3===0&&i<days-2||i===days-1)&&<small key={label} style={{left:coords[i][0]/6+"%"}}>{label}</small>)}
+    <div className="panel-heading"><h2>{title}</h2>{currency&&<span>Trước VAT</span>}</div>
+    {!rows?.length&&<p className="my-6 text-sm text-slate-500">Chưa có dữ liệu trong kỳ.</p>}
+    <div className="max-h-72 overflow-y-auto">
+      {rows?.map((r,i)=><div key={i} className="mt-4">
+        <div className="flex flex-wrap justify-between gap-2 text-sm"><span className="min-w-0 break-words">{r.label}</span>
+          <b>{currency?money(r.value):r.value.toLocaleString("vi-VN")}</b></div>
+        <div className="mt-2 h-2 overflow-hidden rounded-full bg-slate-100">
+          <div className="h-full rounded-full" style={{width:100*r.value/max+"%",background:color}}/>
+        </div>
+      </div>)}
     </div>
   </section>;
 }
 
-export function Dashboard() {
-  const [days,setDays]=useState(7);
-  const current=daily.slice(-days),previous=daily.slice(-days*2,-days);
-  const counts=days===7?[84,24,15,5]:[163,43,29,9];
-  const total=sum(counts);
-  const metrics=[
-    {label:"Doanh số",value:amount(sum(current))+" tr ₫",icon:Coins,change:(sum(current)/sum(previous)-1)*100,line:current},
-    {label:"Đơn hàng",value:amount(total),icon:ShoppingCart,change:days===7?12.3:8.4,line:[4,8,7,11,9,13,15]},
-    {label:"Đại lý",value:"86",icon:Store,change:4.9,line:[4,5,8,7,11,10,14]},
-    {label:"Sản phẩm",value:"1.248",icon:Package,change:-2.1,line:[14,10,12,8,9,6,7]},
-  ];
-  const arc=(n:number)=>sum(counts.slice(0,n))/total*100+"%";
+export function Dashboard({personal}:{personal:boolean}){
+  const [days,setDays]=useState(30);
+  const [version,setVersion]=useState(0);
   return <>
     <div className="dashboard-title">
-      <div className="flex flex-wrap items-center gap-3"><h1>Tổng quan</h1><Badge className="h-6 bg-blue-50 px-2.5 text-blue-700"><Database/>Dữ liệu mẫu</Badge></div>
-      <label className="period"><CalendarDays size={16}/>{dates.at(-days)} – 19/12/2026<ChevronDown size={15}/>
-        <select aria-label="Kỳ báo cáo" value={days} onChange={e=>setDays(Number(e.target.value))}><option value="7">7 ngày</option><option value="14">14 ngày</option></select>
-      </label>
+      <div><h1>{personal?"Tổng quan của tôi":"Tổng quan kinh doanh"}</h1>
+        <p className="mt-1 text-sm text-slate-500">Theo ngày lập đơn · {date(today(1-days))} – {date(today())}</p></div>
+      <div className="flex gap-2">
+        <select aria-label="Kỳ báo cáo" className="rounded-lg border bg-white px-3 py-2 text-sm" value={days} onChange={e=>setDays(+e.target.value)}>
+          {[7,30,90,365].map(n=><option value={n} key={n}>{n} ngày gần nhất</option>)}
+        </select>
+        <button className="rounded-lg border bg-white p-2" title="Tải lại" onClick={()=>setVersion(v=>v+1)}><RefreshCw size={16}/></button>
+      </div>
     </div>
-    <div className="metrics">
-      {metrics.map(({label,value,icon:Icon,change,line},i)=>{
-        const Arrow=change>0?ArrowUpRight:ArrowDownRight;
-        return <section key={label} className={"panel metric tone"+i}>
-          <div><span className="tile"><Icon size={19}/></span>{label}</div>
-          <strong>{value}</strong>
-          <div><b className={change>0?"up":"down"}><Arrow size={14}/>{amount(Math.abs(+change.toFixed(1)))}%</b><small>so với kỳ trước</small></div>
-          <svg className="spark" viewBox="0 0 80 34" aria-hidden><polyline points={points(line,80,34,Math.max(...line)).join(" ")} fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinejoin="round"/></svg>
-        </section>;
-      })}
+    <SummaryView key={days+"-"+version} days={days} personal={personal}/>
+  </>;
+}
+function SummaryView({days,personal}:{days:number;personal:boolean}){
+  const [result,setResult]=useState<Summary|null>();
+  useEffect(()=>{
+    let live=true;
+    async function refresh(){
+      try{
+        const {data,error}=await createClient().rpc("business_summary",{date_from:today(1-days),date_to:today()});
+        if(live)setResult(error?null:data as Summary);
+      }catch{if(live)setResult(null);}
+    }
+    void refresh();
+    const timer=setInterval(()=>{if(!document.hidden)void refresh()},60000);
+    return ()=>{live=false;clearInterval(timer)};
+  },[days]);
+  if(!result)return <section className="panel" role="status">{result===null?"Không tải được tổng quan. Hãy thử lại.":"Đang tổng hợp dữ liệu…"}</section>;
+  return <Business data={result} personal={personal}/>;
+}
+
+export function Business({data:d,personal}:{data:Summary;personal:boolean}){
+  const cards=[
+    {label:"Đã xác nhận",n:money(d.confirmed),icon:ShoppingCart,note:"Gồm cả đơn đã hoàn tất"},
+    {label:"Đã hoàn tất",n:money(d.completed),icon:CircleCheckBig,note:"Đã giao thành công"},
+    {label:"Đơn hàng",n:d.orders,icon:ClipboardList,note:d.quotes+" báo giá trong kỳ"},
+    {label:"Khả dụng",n:d.available,icon:Boxes,note:d.waiting+" sản phẩm chờ hàng"}
+  ];
+  return <>
+    <div className="metrics">{cards.map(({label,n,icon:Icon,note},i)=>
+      <section key={label} className={"panel metric tone"+i}><div><span className="tile"><Icon size={18}/></span>{label}</div>
+        <strong style={{fontSize:"clamp(16px,1.55vw,26px)",overflowWrap:"anywhere"}}>{n}</strong><small>{note}</small></section>)}</div>
+    <div className="mb-5 flex flex-wrap gap-x-6 gap-y-2 text-sm text-slate-600">
+      <span>Giá trị trước VAT · Không gồm đơn hủy</span>
+      <Link href="/bang-gia" className="font-semibold text-blue-700">{d.pending} yêu cầu chờ duyệt</Link>
+      {!personal&&<><Link href="/dai-ly">{d.dealers} đại lý hoạt động</Link><Link href="/san-pham">{d.products} sản phẩm</Link></>}
+      <Link href="/kho-hang">{d.low?.length??0} mã sắp hết hoặc hết hàng</Link>
     </div>
     <div className="reports">
-      <Trend days={days} key={days}/>
+      <Chart title="Giá trị đơn đã xác nhận theo ngày" rows={d.trend?.map(r=>({...r,label:date(r.label)}))??null} currency/>
+      <Chart title="Đơn theo trạng thái" rows={d.statuses?.map(r=>({...r,label:statuses[r.label]??r.label}))??null} color="#12a88e"/>
+      <Chart title="Đại lý theo giá trị đơn" rows={d.clients} currency/>
+      <Chart title="Sản phẩm bán chạy · Số lượng" rows={d.top} color="#12a88e"/>
+      <Chart title="Giá trị theo danh mục" rows={d.categories} currency/>
+      <Chart title="Tồn khả dụng thấp · Tối đa 3" rows={d.low} color="#e19b2d"/>
+      <Chart title="Phân bố theo tỉnh, thành phố" currency rows={d.cities?.map(r=>({...r,label:provinceLabel(r.label)+(personal?"":" · "+r.dealers+" đại lý")}))??null}/>
       <section className="panel">
-        <h2>Trạng thái đơn hàng</h2>
-        <div className="ring-chart" style={{background:`conic-gradient(#316bff 0 ${arc(1)},#12b8a0 ${arc(1)} ${arc(2)},#ffb546 ${arc(2)} ${arc(3)},#f16b80 ${arc(3)} 100%)`}}>
-          <div><strong>{total}</strong>Đơn hàng</div>
-        </div>
-        <div className="statuses">{statuses.map((s,i)=><div key={s}><i className={"state"+i}/>{s}<b>{counts[i]}</b></div>)}</div>
-      </section>
-      <section className="panel orders">
-        <div className="panel-heading"><h2>Đơn hàng gần đây</h2><Link href="/don-hang">Xem tất cả <ArrowRight size={14}/></Link></div>
-        <div className="overflow-x-auto">
-          <table><thead><tr><th>Mã đơn</th><th>Đại lý</th><th>Giá trị</th><th>Trạng thái</th></tr></thead>
-            <tbody>{orders.map(([id,dealer,value,state])=><tr key={id}><td>{id}</td><td>{dealer}</td><td>{money(value)}</td><td><span className={"pill state"+state}>{statuses[state]}</span></td></tr>)}</tbody>
-          </table>
-        </div>
-      </section>
-      <section className="panel">
-        <div className="panel-heading"><h2>Sản phẩm bán chạy</h2><span>Đã bán</span></div>
-        {products.map(({name,icon:Icon,qty},i)=><div className={"product tone"+i} key={name}>
-          <span className="tile"><Icon size={20}/></span><div>{name}<div className="bar"><i style={{width:qty+"%"}}/></div></div><b>{days===7?qty:qty*2-7}</b>
-        </div>)}
+        <h2>Phạm vi số liệu</h2>
+        <p className="mt-3 text-sm leading-6 text-slate-600">{personal?"Báo giá, đơn và yêu cầu duyệt do bạn tạo.":"Tất cả nhân viên."} Giá trị đơn đã xác nhận bao gồm các đơn đang xử lý, đang giao và hoàn tất. Số liệu kho, danh mục và yêu cầu chờ duyệt phản ánh hiện tại.</p>
+        <Link href="/don-hang" className="mt-4 inline-block font-semibold text-blue-700">Xem đơn hàng →</Link>
       </section>
     </div>
   </>;

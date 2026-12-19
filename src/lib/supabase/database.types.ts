@@ -209,6 +209,55 @@ export type Database = {
           },
         ]
       }
+      inventory_balances: {
+        Row: {
+          available_quantity: number | null
+          created_at: string
+          id: string
+          on_hand_quantity: number
+          product_id: string
+          reserved_quantity: number
+          updated_at: string
+          warehouse_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          available_quantity?: never
+          created_at?: string
+          id?: string
+          on_hand_quantity?: number
+          product_id: string
+          reserved_quantity?: number
+          updated_at?: string
+          warehouse_id: string
+        }
+        Update: {
+          available_quantity?: never
+          created_at?: string
+          id?: string
+          on_hand_quantity?: number
+          product_id?: string
+          reserved_quantity?: number
+          updated_at?: string
+          warehouse_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "inventory_balances_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "inventory_balances_warehouse_id_fkey"
+            columns: ["warehouse_id"]
+            isOneToOne: false
+            referencedRelation: "warehouses"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       price_approvals: {
         Row: {
           created_at: string
@@ -1016,17 +1065,343 @@ export type Database = {
           },
         ]
       }
+      stock_document_items: {
+        Row: {
+          created_at: string
+          document_id: string
+          id: string
+          name: string
+          product_id: string
+          quantity: number
+          reason: string | null
+          sku: string
+          unit: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          document_id: string
+          id?: string
+          name: string
+          product_id: string
+          quantity: number
+          reason?: string | null
+          sku: string
+          unit: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          document_id?: string
+          id?: string
+          name?: string
+          product_id?: string
+          quantity?: number
+          reason?: string | null
+          sku?: string
+          unit?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "stock_document_items_document_id_fkey"
+            columns: ["document_id"]
+            isOneToOne: false
+            referencedRelation: "stock_documents"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "stock_document_items_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      stock_documents: {
+        Row: {
+          created_at: string
+          created_by: string
+          document_date: string
+          document_type: string
+          id: string
+          notes: string | null
+          number: string
+          posted_at: string | null
+          posted_by: string | null
+          sales_order_id: string | null
+          status: string
+          updated_at: string
+          warehouse_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          created_by: string
+          document_date?: string
+          document_type: string
+          id?: string
+          notes?: string | null
+          number: string
+          posted_at?: string | null
+          posted_by?: string | null
+          sales_order_id?: string | null
+          status?: string
+          updated_at?: string
+          warehouse_id: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string
+          document_date?: string
+          document_type?: string
+          id?: string
+          notes?: string | null
+          number?: string
+          posted_at?: string | null
+          posted_by?: string | null
+          sales_order_id?: string | null
+          status?: string
+          updated_at?: string
+          warehouse_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "stock_documents_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "stock_documents_posted_by_fkey"
+            columns: ["posted_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "stock_documents_sales_order_id_fkey"
+            columns: ["sales_order_id"]
+            isOneToOne: true
+            referencedRelation: "sales_orders"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "stock_documents_warehouse_id_fkey"
+            columns: ["warehouse_id"]
+            isOneToOne: false
+            referencedRelation: "warehouses"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      stock_movements: {
+        Row: {
+          actor: string
+          created_at: string
+          document_id: string
+          id: string
+          item_id: string
+          movement_type: string
+          product_id: string
+          quantity_change: number
+          resulting_balance: number
+          warehouse_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          actor: string
+          created_at?: string
+          document_id: string
+          id?: string
+          item_id: string
+          movement_type: string
+          product_id: string
+          quantity_change: number
+          resulting_balance: number
+          warehouse_id: string
+        }
+        Update: {
+          actor?: string
+          created_at?: string
+          document_id?: string
+          id?: string
+          item_id?: string
+          movement_type?: string
+          product_id?: string
+          quantity_change?: number
+          resulting_balance?: number
+          warehouse_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "stock_movements_actor_fkey"
+            columns: ["actor"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "stock_movements_document_id_fkey"
+            columns: ["document_id"]
+            isOneToOne: false
+            referencedRelation: "stock_documents"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "stock_movements_item_id_fkey"
+            columns: ["item_id"]
+            isOneToOne: true
+            referencedRelation: "stock_document_items"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "stock_movements_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "stock_movements_warehouse_id_fkey"
+            columns: ["warehouse_id"]
+            isOneToOne: false
+            referencedRelation: "warehouses"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      stock_reservations: {
+        Row: {
+          allocated_quantity: number
+          backorder_quantity: number
+          confirmed_at: string
+          created_at: string
+          fulfilled_quantity: number
+          id: string
+          product_id: string
+          released_quantity: number
+          requested_quantity: number
+          sales_order_id: string
+          sales_order_item_id: string
+          status: string
+          updated_at: string
+          warehouse_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          allocated_quantity?: number
+          backorder_quantity: number
+          confirmed_at: string
+          created_at?: string
+          fulfilled_quantity?: number
+          id?: string
+          product_id: string
+          released_quantity?: number
+          requested_quantity: number
+          sales_order_id: string
+          sales_order_item_id: string
+          status?: string
+          updated_at?: string
+          warehouse_id: string
+        }
+        Update: {
+          allocated_quantity?: number
+          backorder_quantity?: number
+          confirmed_at?: string
+          created_at?: string
+          fulfilled_quantity?: number
+          id?: string
+          product_id?: string
+          released_quantity?: number
+          requested_quantity?: number
+          sales_order_id?: string
+          sales_order_item_id?: string
+          status?: string
+          updated_at?: string
+          warehouse_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "stock_reservations_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "stock_reservations_sales_order_id_fkey"
+            columns: ["sales_order_id"]
+            isOneToOne: false
+            referencedRelation: "sales_orders"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "stock_reservations_sales_order_item_id_fkey"
+            columns: ["sales_order_item_id"]
+            isOneToOne: true
+            referencedRelation: "sales_order_items"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "stock_reservations_warehouse_id_fkey"
+            columns: ["warehouse_id"]
+            isOneToOne: false
+            referencedRelation: "warehouses"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      warehouses: {
+        Row: {
+          address: string
+          code: string
+          created_at: string
+          id: string
+          is_active: boolean
+          name: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          address: string
+          code: string
+          created_at?: string
+          id?: string
+          is_active?: boolean
+          name: string
+          updated_at?: string
+        }
+        Update: {
+          address?: string
+          code?: string
+          created_at?: string
+          id?: string
+          is_active?: boolean
+          name?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
+      business_summary: {
+        Args: { date_from: string; date_to: string }
+        Returns: Json
+      }
       preview_role: { Args: Record<PropertyKey, never>; Returns: string }
       sales_action: { Args: { op: string; payload: Json }; Returns: Json }
       save_product_gallery: {
         Args: { cover: string; item: string; paths: string[] }
         Returns: undefined
       }
+      stock_action: { Args: { op: string; payload: Json }; Returns: string }
     }
     Enums: {
       [_ in never]: never
