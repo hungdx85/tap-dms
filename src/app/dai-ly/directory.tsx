@@ -17,8 +17,8 @@ const tabs=[
 ] as const;
 type Tab=typeof tabs[number]["key"];
 type Modal={kind:"edit"|"view"|"import"|"toggle";id?:string};
-export default function Directory({editable,admin}:{editable:boolean;admin:boolean}){
-  const [data,setData]=useState<DirectoryData>();
+export default function Directory({initial,editable,admin}:{initial:DirectoryData;editable:boolean;admin:boolean}){
+  const [data,setData]=useState<DirectoryData|undefined>(initial);
   const [tab,setTab]=useState<Tab>("dealers");
   const [filter,setFilter]=useState(empty);
   const [page,setPage]=useState(1);
@@ -27,11 +27,6 @@ export default function Directory({editable,admin}:{editable:boolean;admin:boole
   const [notice,setNotice]=useState("");
   const [busy,setBusy]=useState(false);
 
-  useEffect(()=>{
-    let active=true;
-    load().then(d=>{if(active)setData(d)}).catch(()=>{if(active)setError("Không tải được dữ liệu. Kiểm tra phiên đăng nhập và thử lại.")});
-    return ()=>{active=false};
-  },[]);
   if(!data)return <section className="panel" role="status">{error||"Đang tải đại lý…"} {error&&<Button onClick={()=>location.reload()}>Thử lại</Button>}</section>;
 
   function open(next?:Modal){if(next&&!editable&&next.kind!=="view")return;setError("");setNotice("");setModal(next)}

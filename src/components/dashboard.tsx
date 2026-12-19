@@ -4,11 +4,11 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Boxes, CircleCheckBig, ClipboardList, RefreshCw, ShoppingCart } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
-import { date, money, statuses, today } from "@/app/_sales/data";
+import { date, money, statuses, today } from "@/lib/sales-format";
 import { provinceLabel } from "@/app/dai-ly/geography";
 
 type Row={label:string;value:number;dealers?:number};
-type Summary={
+export type Summary={
   online:number; confirmed:number; completed:number; orders:number; quotes:number; pending:number;
   products:number; dealers:number; available:number; waiting:number;
   trend:Row[]|null; top:Row[]|null; statuses:Row[]|null; categories:Row[]|null;
@@ -31,7 +31,7 @@ function Chart({title,rows,currency=false,color="#316bff"}:{title:string;rows:Ro
   </section>;
 }
 
-export function Dashboard({personal}:{personal:boolean}){
+export function Dashboard({personal,initial}:{personal:boolean;initial?:Summary}){
   const [days,setDays]=useState(30);
   const [version,setVersion]=useState(0);
   return <>
@@ -39,17 +39,17 @@ export function Dashboard({personal}:{personal:boolean}){
       <div><h1>{personal?"Tổng quan của tôi":"Tổng quan kinh doanh"}</h1>
         <p className="mt-1 text-sm text-slate-500">Theo ngày lập đơn · {date(today(1-days))} – {date(today())}</p></div>
       <div className="flex gap-2">
-        <select aria-label="Kỳ báo cáo" className="rounded-lg border bg-white px-3 py-2 text-sm" value={days} onChange={e=>setDays(+e.target.value)}>
+        <select aria-label="Kỳ báo cáo" className="rounded-lg border bg-white px-3 py-2 text-sm" value={days} onChange={e=>{setDays(+e.target.value);setVersion(v=>v+1)}}>
           {[7,30,90,365].map(n=><option value={n} key={n}>{n} ngày gần nhất</option>)}
         </select>
         <button className="rounded-lg border bg-white p-2" title="Tải lại" onClick={()=>setVersion(v=>v+1)}><RefreshCw size={16}/></button>
       </div>
     </div>
-    <SummaryView key={days+"-"+version} days={days} personal={personal}/>
+    <SummaryView initial={version===0?initial:undefined} key={days+"-"+version} days={days} personal={personal}/>
   </>;
 }
-function SummaryView({days,personal}:{days:number;personal:boolean}){
-  const [result,setResult]=useState<Summary|null>();
+function SummaryView({days,personal,initial}:{initial?:Summary;days:number;personal:boolean}){
+  const [result,setResult]=useState<Summary|null|undefined>(initial);
   useEffect(()=>{
     let live=true;
     async function refresh(){
@@ -58,10 +58,10 @@ function SummaryView({days,personal}:{days:number;personal:boolean}){
         if(live)setResult(error?null:data as Summary);
       }catch{if(live)setResult(null);}
     }
-    void refresh();
+    if(!initial)void refresh();
     const timer=setInterval(()=>{if(!document.hidden)void refresh()},60000);
     return ()=>{live=false;clearInterval(timer)};
-  },[days]);
+  },[days,initial]);
   if(!result)return <section className="panel" role="status">{result===null?"Không tải được tổng quan. Hãy thử lại.":"Đang tổng hợp dữ liệu…"}</section>;
   return <Business data={result} personal={personal}/>;
 }

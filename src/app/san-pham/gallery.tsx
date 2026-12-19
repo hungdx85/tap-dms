@@ -34,6 +34,39 @@ export function Thumbnail(props:ThumbProps) {
   return <Asset key={[props.path,props.fallback,props.file?.name,props.file?.lastModified].join(":")} {...props}/>;
 }
 
+// Coalesce only the current render. Drop the queue before sending the request.
+type Resolve=(url:string|null)=>void;
+const pending=new Map<string,Map<string,Resolve[]>>();
+function thumbnail(path:string){
+  const version=document.querySelector<HTMLElement>("[data-preview]")?.dataset.preview;
+  if(!version)return null;
+  return new Promise<string|null>(resolve=>{
+    const batch=pending.get(version)??new Map<string,Resolve[]>();
+    if(!batch.size){
+      pending.set(version,batch);
+      queueMicrotask(()=>{
+        pending.delete(version);
+        const paths=[...batch.keys()];
+        for(let i=0;i<paths.length;i+=30)void sign(paths.slice(i,i+30),version,batch);
+      });
+    }
+    batch.set(path,[...(batch.get(path)??[]),resolve]);
+  });
+}
+
+async function sign(paths:string[],version:string,batch:Map<string,Resolve[]>){
+  let urls:(string|null)[]=[];
+  try{
+    const res=await fetch("/auth/thumbnails",{
+      method:"POST",cache:"no-store",body:JSON.stringify({paths}),
+      headers:{"content-type":"application/json","x-tap-version":version}
+    });
+    if(res.headers.has("x-tap-expired"))location.reload();
+    if(res.ok)urls=await res.json();
+  }catch{ /* Use the category fallback on network failure. */ }
+  paths.forEach((path,i)=>batch.get(path)?.forEach(resolve=>resolve(urls[i]??null)));
+}
+
 function Asset({path,fallback,code,file,brand}:ThumbProps) {
   const [source,setSource]=useState<{url:string;demo:boolean}>();
   useEffect(()=>{
@@ -49,10 +82,10 @@ function Asset({path,fallback,code,file,brand}:ThumbProps) {
       for(const objectPath of [path,fallback]){
         if(!objectPath||!live)continue;
         try {
-          const {data}=await bucket().createSignedUrl(objectPath,600);
-          if(!data)continue;
+          const url=await thumbnail(objectPath);
+          if(!live||!url)continue;
           const image=new Image();
-          image.src=data.signedUrl;
+          image.src=url;
           await image.decode();
           if(live)setSource({url:image.src,demo:objectPath!==path||illustrative(objectPath)});
           return;

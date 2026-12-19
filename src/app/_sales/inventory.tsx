@@ -1,33 +1,14 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Download, Plus, RefreshCw, SlidersHorizontal } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { createClient } from "@/lib/supabase/client";
+import { reloadPanel } from "@/lib/supabase/client";
 import type { Json } from "@/lib/supabase/database.types";
-import { action, date, match, pages, stockQueries, statuses } from "./data";
+import { action, date, match, statuses } from "./data";
 
 const labels:Record<string,string>={opening_balance:"Đầu kỳ",receipt:"Nhập kho",issue:"Xuất kho",adjustment:"Điều chỉnh",posted:"Đã ghi sổ",...statuses};
-async function readStock(){
-  const db=createClient();
-  const [warehouse,products,balances,reservations,docs,items,movements,orders]=await Promise.all([
-    db.from("warehouses").select().single(),
-    pages((a,b)=>db.from("products").select("id,sku,name,unit,is_active").order("sku").range(a,b)),
-    ...stockQueries(db),
-    pages((a,b)=>db.from("stock_documents").select().order("created_at",{ascending:false}).order("number",{ascending:false}).range(a,b)),
-    pages((a,b)=>db.from("stock_document_items").select().order("id").range(a,b)),
-    pages((a,b)=>db.from("stock_movements").select().order("created_at",{ascending:false}).order("id").range(a,b)),
-    pages((a,b)=>db.from("sales_orders").select("id,number,dealer_name").order("id").range(a,b))
-  ]);
-  if(!warehouse.data)throw Error("Không tìm thấy kho.");
-  const queue=reservations.filter(r=>r.backorder_quantity>0);
-  const stock=products.map(p=>{
-    const b=balances.find(row=>row.product_id===p.id);
-    return {...p,physical:b?.on_hand_quantity??0,held:b?.reserved_quantity??0,free:b?.available_quantity??0,
-      waiting:queue.filter(r=>r.product_id===p.id).reduce((sum,r)=>sum+r.backorder_quantity,0)};
-  });
-  return {warehouse:warehouse.data,stock,queue,docs,items,movements,orders};
-}
+const readStock=()=>reloadPanel("kho-hang");
 type Snapshot=Awaited<ReturnType<typeof readStock>>;
 type Line={product_id:string;quantity:number;reason:string};
 const blank=()=>({product_id:"",quantity:1,reason:""});
@@ -38,8 +19,8 @@ async function excel(rows:Snapshot["stock"]){
   await write([["SKU","ĐVT",...headings],...rows.map(p=>[safe(p.sku),safe(p.unit),safe(p.name),p.physical,p.held,p.free,p.waiting])],
     {columns:[18,10,48,15,15,15,15].map(width=>({width}))}).toFile("TAP-ton-kho.xlsx");
 }
-export default function Inventory({manage}:{manage:boolean}){
-  const [data,setData]=useState<Snapshot>();
+export default function Inventory({initial,manage}:{initial:Snapshot;manage:boolean}){
+  const [data,setData]=useState<Snapshot|undefined>(initial);
   const [tab,setTab]=useState("stock");
   const [id,setId]=useState("");
   const [search,setSearch]=useState("");
@@ -48,11 +29,6 @@ export default function Inventory({manage}:{manage:boolean}){
   const [busy,setBusy]=useState(false);
   const [error,setError]=useState("");
   const [lines,setLines]=useState<Line[]>([blank()]);
-  useEffect(()=>{
-    let live=true;
-    readStock().then(d=>{if(live)setData(d)}).catch(()=>{if(live)setError("Không tải được kho. Hãy tải lại trang.")});
-    return ()=>{live=false};
-  },[]);
   if(!data)return <section className="panel">{error||"Đang đối chiếu kho…"}</section>;
   const {stock,docs,items,queue,movements,orders,warehouse}=data;
   const selected=stock.find(p=>p.id===id);

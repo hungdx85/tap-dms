@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Dialog } from "radix-ui";
 import { Boxes, ChevronLeft, ChevronRight, Download, Eye, FolderTree, Pencil, Plus, Power, Search, Tags, Upload, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -21,8 +21,8 @@ type Tab=typeof tabs[number]["key"];
 type Modal={kind:"edit"|"view"|"import"|"toggle";id?:string};
 const blank={q:"",cat:"",brand:"",status:""};
 
-export default function Catalog({editable}:{editable:boolean}){
-  const [data,setData]=useState<CatalogData>();
+export default function Catalog({initial,editable}:{initial:CatalogData;editable:boolean}){
+  const [data,setData]=useState<CatalogData|undefined>(initial);
   const [tab,setTab]=useState<Tab>("products");
   const [filter,setFilter]=useState(blank);
   const [page,setPage]=useState(1);
@@ -31,11 +31,6 @@ export default function Catalog({editable}:{editable:boolean}){
   const [notice,setNotice]=useState("");
   const [busy,setBusy]=useState(false);
 
-  useEffect(()=>{
-    let active=true;
-    loadCatalog().then(d=>{if(active)setData(d)}).catch(()=>{if(active)setError("Không tải được dữ liệu. Kiểm tra phiên đăng nhập và thử lại.")});
-    return ()=>{active=false};
-  },[]);
   if(!data)return <section className="panel" role="status">{error||"Đang tải sản phẩm…"} {error&&<Button onClick={()=>location.reload()}>Thử lại</Button>}</section>;
 
   function open(next?:Modal){if(next&&!editable&&next.kind!=="view")return;setError("");setNotice("");setModal(next)}

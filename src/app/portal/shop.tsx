@@ -1,12 +1,12 @@
 "use client";
 
-import {useEffect,useState} from "react";
+import {useEffect,useMemo,useState} from "react";
 import Link from "next/link";
 import Image from "next/image";
 import {Box, Check, ChevronLeft, ChevronRight, CircleUserRound, PackageCheck, Search, ShoppingCart, Trash2} from "lucide-react";
 import {Brand} from "@/components/brand";
 import {company} from "@/lib/company";
-import {amounts,money,payments,statuses} from "../_sales/data";
+import {amounts,money,payments,statuses} from "@/lib/sales-format";
 
 type Product={
   id:string;sku:string;name:string;model:string;brand:string;category:string;unit:string;
@@ -81,8 +81,10 @@ function Catalog({products,session,add,cart}:{products:Product[];session:string;
   const [brand,setBrand]=useState("");
   const [available,setAvailable]=useState(false);
   const [page,setPage]=useState(0);
-  const rows=products.filter(p=>(!category||category===p.category)&&(!brand||brand===p.brand)&&(!available||p.available)&&
-    clean([p.name,p.sku,p.model].join(" ")).includes(clean(search.trim())));
+  const index=useMemo(()=>products.map(p=>clean([p.name,p.sku,p.model].join(" "))),[products]);
+  const query=clean(search.trim());
+  const rows=products.filter((p,i)=>(!category||category===p.category)&&(!brand||brand===p.brand)&&(!available||p.available)&&
+    index[i].includes(query));
   return <>
     <div className="line"><h1>Danh mục sản phẩm</h1><small>{rows.length} sản phẩm · Giá chưa VAT · Ảnh minh họa</small></div>
     <div className="filters8">
