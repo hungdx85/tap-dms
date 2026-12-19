@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { statusLabel, type Product, type CatalogData } from "./data";
 import { illustrative, Thumbnail } from "./gallery";
 
-export function Detail({item,data,edit}:{item:Product;data:CatalogData;edit:()=>void}){
+export function Detail({item,data,edit}:{item:Product;data:CatalogData;edit? :()=>void}){
   const photos=data.images.filter(i=>i.product_id===item.id);
   const [current,setCurrent]=useState(photos.find(p=>p.is_primary)??photos[0]);
   const category=data.categories.find(c=>c.id===item.category_id);
@@ -25,6 +25,6 @@ export function Detail({item,data,edit}:{item:Product;data:CatalogData;edit:()=>
     <h3>Mô tả</h3><p className="whitespace-pre-line">{item.description||"Chưa có mô tả"}</p>
     <h3>Thông số kỹ thuật</h3>
     {Object.entries(item.specifications).map(([k,v])=><p key={k}>{k} · <b>{String(v)}</b></p>)}
-    <footer><Button className="primary" onClick={edit}><Pencil/>Chỉnh sửa</Button></footer>
+    {edit&&<footer><Button className="primary" onClick={edit}><Pencil/>Chỉnh sửa</Button></footer>}
   </>;
 }

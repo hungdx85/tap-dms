@@ -209,6 +209,239 @@ export type Database = {
           },
         ]
       }
+      price_approvals: {
+        Row: {
+          created_at: string
+          dealer_id: string
+          dealer_name: string
+          document_number: string
+          id: string
+          product_id: string
+          product_name: string
+          proposed_price: number
+          quantity: number
+          quotation_item_id: string | null
+          reason: string
+          requested_at: string
+          requested_by: string
+          review_notes: string | null
+          reviewed_at: string | null
+          reviewed_by: string | null
+          sales_order_item_id: string | null
+          status: string
+          system_price: number
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          dealer_id: string
+          dealer_name: string
+          document_number: string
+          id?: string
+          product_id: string
+          product_name: string
+          proposed_price: number
+          quantity: number
+          quotation_item_id?: string | null
+          reason: string
+          requested_at?: string
+          requested_by: string
+          review_notes?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          sales_order_item_id?: string | null
+          status?: string
+          system_price: number
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          dealer_id?: string
+          dealer_name?: string
+          document_number?: string
+          id?: string
+          product_id?: string
+          product_name?: string
+          proposed_price?: number
+          quantity?: number
+          quotation_item_id?: string | null
+          reason?: string
+          requested_at?: string
+          requested_by?: string
+          review_notes?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          sales_order_item_id?: string | null
+          status?: string
+          system_price?: number
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "price_approvals_dealer_id_fkey"
+            columns: ["dealer_id"]
+            isOneToOne: false
+            referencedRelation: "dealers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "price_approvals_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "price_approvals_quotation_item_id_fkey"
+            columns: ["quotation_item_id"]
+            isOneToOne: true
+            referencedRelation: "quotation_items"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "price_approvals_requested_by_fkey"
+            columns: ["requested_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "price_approvals_reviewed_by_fkey"
+            columns: ["reviewed_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "price_approvals_sales_order_item_id_fkey"
+            columns: ["sales_order_item_id"]
+            isOneToOne: true
+            referencedRelation: "sales_order_items"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      price_list_items: {
+        Row: {
+          created_at: string
+          id: string
+          is_active: boolean
+          min_quantity: number
+          price_list_id: string
+          product_id: string
+          unit_price: number
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          is_active?: boolean
+          min_quantity: number
+          price_list_id: string
+          product_id: string
+          unit_price: number
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          is_active?: boolean
+          min_quantity?: number
+          price_list_id?: string
+          product_id?: string
+          unit_price?: number
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "price_list_items_price_list_id_fkey"
+            columns: ["price_list_id"]
+            isOneToOne: false
+            referencedRelation: "price_lists"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "price_list_items_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      price_lists: {
+        Row: {
+          code: string
+          created_at: string
+          created_by: string
+          dealer_group_id: string | null
+          dealer_id: string | null
+          id: string
+          is_active: boolean
+          name: string
+          notes: string | null
+          scope_type: string
+          updated_at: string
+          valid_from: string
+          valid_until: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          code: string
+          created_at?: string
+          created_by: string
+          dealer_group_id?: string | null
+          dealer_id?: string | null
+          id?: string
+          is_active?: boolean
+          name: string
+          notes?: string | null
+          scope_type: string
+          updated_at?: string
+          valid_from: string
+          valid_until?: string | null
+        }
+        Update: {
+          code?: string
+          created_at?: string
+          created_by?: string
+          dealer_group_id?: string | null
+          dealer_id?: string | null
+          id?: string
+          is_active?: boolean
+          name?: string
+          notes?: string | null
+          scope_type?: string
+          updated_at?: string
+          valid_from?: string
+          valid_until?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "price_lists_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "price_lists_dealer_group_id_fkey"
+            columns: ["dealer_group_id"]
+            isOneToOne: false
+            referencedRelation: "dealer_groups"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "price_lists_dealer_id_fkey"
+            columns: ["dealer_id"]
+            isOneToOne: false
+            referencedRelation: "dealers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       product_images: {
         Row: {
           created_at: string
@@ -352,6 +585,394 @@ export type Database = {
         }
         Relationships: []
       }
+      quotation_items: {
+        Row: {
+          created_at: string
+          document_id: string
+          id: string
+          line_total: number
+          min_quantity: number
+          name: string
+          price_code: string
+          price_list_id: string
+          product_id: string
+          quantity: number
+          revision: number
+          sku: string
+          subtotal: number
+          system_price: number
+          unit: string
+          unit_price: number
+          updated_at: string
+          vat_amount: number
+          vat_rate: number
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          document_id: string
+          id?: string
+          line_total: number
+          min_quantity: number
+          name: string
+          price_code: string
+          price_list_id: string
+          product_id: string
+          quantity: number
+          revision: number
+          sku: string
+          subtotal: number
+          system_price: number
+          unit: string
+          unit_price: number
+          updated_at?: string
+          vat_amount: number
+          vat_rate: number
+        }
+        Update: {
+          created_at?: string
+          document_id?: string
+          id?: string
+          line_total?: number
+          min_quantity?: number
+          name?: string
+          price_code?: string
+          price_list_id?: string
+          product_id?: string
+          quantity?: number
+          revision?: number
+          sku?: string
+          subtotal?: number
+          system_price?: number
+          unit?: string
+          unit_price?: number
+          updated_at?: string
+          vat_amount?: number
+          vat_rate?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "quotation_items_document_id_fkey"
+            columns: ["document_id"]
+            isOneToOne: false
+            referencedRelation: "quotations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "quotation_items_price_list_id_fkey"
+            columns: ["price_list_id"]
+            isOneToOne: false
+            referencedRelation: "price_lists"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "quotation_items_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      quotations: {
+        Row: {
+          accepted_at: string | null
+          address: string
+          contact: string
+          created_at: string
+          created_by: string
+          dealer_id: string
+          dealer_name: string
+          document_date: string
+          expires_on: string
+          grand_total: number
+          id: string
+          notes: string | null
+          number: string
+          payment_method: string
+          payment_term_days: number
+          revision: number
+          sales_rep_id: string
+          sent_at: string | null
+          status: string
+          subtotal: number
+          updated_at: string
+          vat_amount: number
+        }
+        ComputedFields: never
+        Insert: {
+          accepted_at?: string | null
+          address: string
+          contact: string
+          created_at?: string
+          created_by: string
+          dealer_id: string
+          dealer_name: string
+          document_date: string
+          expires_on: string
+          grand_total?: number
+          id?: string
+          notes?: string | null
+          number?: string
+          payment_method: string
+          payment_term_days: number
+          revision?: number
+          sales_rep_id: string
+          sent_at?: string | null
+          status?: string
+          subtotal?: number
+          updated_at?: string
+          vat_amount?: number
+        }
+        Update: {
+          accepted_at?: string | null
+          address?: string
+          contact?: string
+          created_at?: string
+          created_by?: string
+          dealer_id?: string
+          dealer_name?: string
+          document_date?: string
+          expires_on?: string
+          grand_total?: number
+          id?: string
+          notes?: string | null
+          number?: string
+          payment_method?: string
+          payment_term_days?: number
+          revision?: number
+          sales_rep_id?: string
+          sent_at?: string | null
+          status?: string
+          subtotal?: number
+          updated_at?: string
+          vat_amount?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "quotations_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "quotations_dealer_id_fkey"
+            columns: ["dealer_id"]
+            isOneToOne: false
+            referencedRelation: "dealers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "quotations_sales_rep_id_fkey"
+            columns: ["sales_rep_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      sales_order_items: {
+        Row: {
+          created_at: string
+          document_id: string
+          id: string
+          line_total: number
+          min_quantity: number
+          name: string
+          price_code: string
+          price_list_id: string
+          product_id: string
+          quantity: number
+          revision: number
+          sku: string
+          source_item_id: string | null
+          subtotal: number
+          system_price: number
+          unit: string
+          unit_price: number
+          updated_at: string
+          vat_amount: number
+          vat_rate: number
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          document_id: string
+          id?: string
+          line_total: number
+          min_quantity: number
+          name: string
+          price_code: string
+          price_list_id: string
+          product_id: string
+          quantity: number
+          revision: number
+          sku: string
+          source_item_id?: string | null
+          subtotal: number
+          system_price: number
+          unit: string
+          unit_price: number
+          updated_at?: string
+          vat_amount: number
+          vat_rate: number
+        }
+        Update: {
+          created_at?: string
+          document_id?: string
+          id?: string
+          line_total?: number
+          min_quantity?: number
+          name?: string
+          price_code?: string
+          price_list_id?: string
+          product_id?: string
+          quantity?: number
+          revision?: number
+          sku?: string
+          source_item_id?: string | null
+          subtotal?: number
+          system_price?: number
+          unit?: string
+          unit_price?: number
+          updated_at?: string
+          vat_amount?: number
+          vat_rate?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "sales_order_items_document_id_fkey"
+            columns: ["document_id"]
+            isOneToOne: false
+            referencedRelation: "sales_orders"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "sales_order_items_price_list_id_fkey"
+            columns: ["price_list_id"]
+            isOneToOne: false
+            referencedRelation: "price_lists"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "sales_order_items_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "sales_order_items_source_item_id_fkey"
+            columns: ["source_item_id"]
+            isOneToOne: true
+            referencedRelation: "quotation_items"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      sales_orders: {
+        Row: {
+          address: string
+          confirmed_at: string | null
+          contact: string
+          created_at: string
+          created_by: string
+          dealer_id: string
+          dealer_name: string
+          document_date: string
+          grand_total: number
+          id: string
+          notes: string | null
+          number: string
+          payment_method: string
+          payment_term_days: number
+          quotation_id: string | null
+          revision: number
+          sales_rep_id: string
+          status: string
+          subtotal: number
+          updated_at: string
+          vat_amount: number
+        }
+        ComputedFields: never
+        Insert: {
+          address: string
+          confirmed_at?: string | null
+          contact: string
+          created_at?: string
+          created_by: string
+          dealer_id: string
+          dealer_name: string
+          document_date: string
+          grand_total?: number
+          id?: string
+          notes?: string | null
+          number?: string
+          payment_method: string
+          payment_term_days: number
+          quotation_id?: string | null
+          revision?: number
+          sales_rep_id: string
+          status?: string
+          subtotal?: number
+          updated_at?: string
+          vat_amount?: number
+        }
+        Update: {
+          address?: string
+          confirmed_at?: string | null
+          contact?: string
+          created_at?: string
+          created_by?: string
+          dealer_id?: string
+          dealer_name?: string
+          document_date?: string
+          grand_total?: number
+          id?: string
+          notes?: string | null
+          number?: string
+          payment_method?: string
+          payment_term_days?: number
+          quotation_id?: string | null
+          revision?: number
+          sales_rep_id?: string
+          status?: string
+          subtotal?: number
+          updated_at?: string
+          vat_amount?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "sales_orders_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "sales_orders_dealer_id_fkey"
+            columns: ["dealer_id"]
+            isOneToOne: false
+            referencedRelation: "dealers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "sales_orders_quotation_id_fkey"
+            columns: ["quotation_id"]
+            isOneToOne: true
+            referencedRelation: "quotations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "sales_orders_sales_rep_id_fkey"
+            columns: ["sales_rep_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       sku_counters: {
         Row: {
           brand_id: string
@@ -400,6 +1021,8 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      preview_role: { Args: Record<PropertyKey, never>; Returns: string }
+      sales_action: { Args: { op: string; payload: Json }; Returns: Json }
       save_product_gallery: {
         Args: { cover: string; item: string; paths: string[] }
         Returns: undefined

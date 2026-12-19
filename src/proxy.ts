@@ -1,14 +1,12 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { requestClient } from "@/lib/supabase/request";
 
-export async function proxy(request: NextRequest) {
-  const { client, finish } = requestClient(request);
-  // Refresh before rendering. Pages independently verify the user with Auth.
-  const { data, error } = await client.auth.getClaims();
-  if (request.nextUrl.pathname !== "/login" && (error || !data?.claims.sub)) {
-    return finish(NextResponse.redirect(new URL("/login", request.url)));
-  }
-  return finish(NextResponse.next({ request }));
+// Fast redirect only. Server pages and API routes independently validate the session.
+export function proxy(request: NextRequest) {
+  const response = request.nextUrl.pathname !== "/login" && !request.cookies.has("tap-preview")
+    ? NextResponse.redirect(new URL("/login", request.url))
+    : NextResponse.next();
+  response.headers.set("Cache-Control", "private, no-store");
+  return response;
 }
 
 export const config = {

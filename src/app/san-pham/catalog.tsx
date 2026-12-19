@@ -21,7 +21,7 @@ type Tab=typeof tabs[number]["key"];
 type Modal={kind:"edit"|"view"|"import"|"toggle";id?:string};
 const blank={q:"",cat:"",brand:"",status:""};
 
-export default function Catalog(){
+export default function Catalog({editable}:{editable:boolean}){
   const [data,setData]=useState<CatalogData>();
   const [tab,setTab]=useState<Tab>("products");
   const [filter,setFilter]=useState(blank);
@@ -38,7 +38,7 @@ export default function Catalog(){
   },[]);
   if(!data)return <section className="panel" role="status">{error||"Đang tải sản phẩm…"} {error&&<Button onClick={()=>location.reload()}>Thử lại</Button>}</section>;
 
-  function open(next?:Modal){setError("");setNotice("");setModal(next)}
+  function open(next?:Modal){if(next&&!editable&&next.kind!=="view")return;setError("");setNotice("");setModal(next)}
   function change(next:Partial<typeof blank>){setFilter({...filter,...next});setPage(1)}
   const save:Save=async task=>{
     if(busy)return;
@@ -64,8 +64,10 @@ export default function Catalog(){
   function actions(id:string,active:boolean){
     return <div className="actions">
       {products&&<button title="Xem chi tiết" onClick={()=>open({kind:"view",id})}><Eye/></button>}
+      {editable&&<>
       <button title="Chỉnh sửa" onClick={()=>open({kind:"edit",id})}><Pencil/></button>
       <button title={active?"Ngừng hoạt động":"Kích hoạt"} onClick={()=>open({kind:"toggle",id})}><Power/></button>
+      </>}
     </div>;
   }
   function productRow(p:Product){
@@ -93,10 +95,10 @@ export default function Catalog(){
       <h1>Sản phẩm</h1>
       <div className="buttons">
         {products&&<>
-          <Button variant="outline" onClick={()=>open({kind:"import"})}><Upload/>Nhập Excel</Button>
+          {editable&&<Button variant="outline" onClick={()=>open({kind:"import"})}><Upload/>Nhập Excel</Button>}
           <Button variant="outline" disabled={!rows.length} onClick={()=>download(data,rows).catch(()=>setError("Không xuất được tệp Excel."))}><Download/>Xuất Excel</Button>
         </>}
-        <Button className="primary" onClick={()=>open({kind:"edit"})}><Plus/>Thêm {label}</Button>
+        {editable&&<Button className="primary" onClick={()=>open({kind:"edit"})}><Plus/>Thêm {label}</Button>}
       </div>
     </div>
     <nav className="catalog-tabs">{tabs.map(({key,name,icon:Icon})=>
@@ -127,7 +129,7 @@ export default function Catalog(){
         </table>:<table>
           <thead><tr><th>Tên {label}</th><th>Mã</th><th>Mô tả</th><th>Trạng thái</th><th>Thao tác</th></tr></thead>
           <tbody>{directory.map(c=><tr key={c.id}>
-            <td><button className="identity font-semibold" style={{paddingLeft:c.depth*18}} onClick={()=>open({kind:"edit",id:c.id})}>{"image_path" in c?<Thumbnail code={c.code} path={c.image_path}/>:<Thumbnail brand={c.name} path={c.logo_path}/>}{c.name}</button></td>
+            <td><button className="identity font-semibold" style={{paddingLeft:c.depth*18}} disabled={!editable} onClick={()=>open({kind:"edit",id:c.id})}>{"image_path" in c?<Thumbnail code={c.code} path={c.image_path}/>:<Thumbnail brand={c.name} path={c.logo_path}/>}{c.name}</button></td>
             <td data-label="Mã">{c.code}</td><td data-label="Mô tả">{c.description||"—"}</td>
             <td><span className={"flag "+(c.is_active?"on":"")}>{c.is_active?"Hoạt động":"Tạm ngừng"}</span></td>
             <td>{actions(c.id,c.is_active)}</td>
@@ -154,7 +156,7 @@ export default function Catalog(){
           </div>
           <fieldset disabled={busy} className="min-w-0">
             {modal.kind==="import"&&<Importer data={data} save={save}/>}
-            {modal.kind==="view"&&product&&<Detail item={product} data={data} edit={()=>open({kind:"edit",id:product.id})}/>}
+            {modal.kind==="view"&&product&&<Detail item={product} data={data} edit={editable?()=>open({kind:"edit",id:product.id}):undefined}/>}
             {modal.kind==="edit"&&(tab==="products"?<ProductForm item={product} data={data} save={save}/>:<DirectoryForm kind={tab} categories={data.categories} item={data[tab].find(row=>row.id===modal.id)} save={save}/>)}
             {modal.kind==="toggle"&&selected&&<>
               <p>{selected.is_active?"Ngừng hoạt động":"Kích hoạt lại"} {label} này?</p>

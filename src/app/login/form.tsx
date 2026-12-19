@@ -1,12 +1,13 @@
 "use client";
 
+import { accountAction } from "@/lib/account-action";
 import { useState } from "react";
 import { ArrowRight, Eye, EyeOff, LockKeyhole, Mail } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 
-export default function LoginForm({ denied }: { denied: boolean }) {
+export default function LoginForm({ denied, version }: { denied: boolean; version?:string }) {
   const [visible,setVisible] = useState(false);
   const [pending,setPending] = useState(false);
   const [error,setError] = useState(denied ? "Tài khoản chưa được cấp quyền xem thử." : "");
@@ -16,16 +17,8 @@ export default function LoginForm({ denied }: { denied: boolean }) {
     setError("");
     setPending(true);
     try {
-      const result = await fetch("/auth/login", {
-        method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(Object.fromEntries(form)),
-      });
-      const data = await result.json();
-      if (result.ok && data.ok) {
-        window.location.replace("/");
-        return;
-      }
-      setError(data.message ?? "Đăng nhập không thành công.");
+      const error = await accountAction(version ? "add" : "login", version, Object.fromEntries(form));
+      if (error) setError(error);
     } catch {
       setError("Không thể kết nối. Vui lòng thử lại.");
     }

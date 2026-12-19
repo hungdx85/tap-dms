@@ -1,10 +1,10 @@
 import { Shell } from "@/components/shell";
-import { requireUser } from "@/lib/access";
+import { requirePreview } from "@/lib/access";
 import Directory from "./directory";
 import "../san-pham/products.css";
 import "./dealers.css";
 
 export default async function DealersPage() {
-  const email = await requireUser();
-  return <Shell active="/dai-ly" email={email}><Directory /></Shell>;
+  const preview = await requirePreview();
+  return <Shell active="/dai-ly" preview={preview}><Directory editable={preview.role!=="sales"}/></Shell>;
 }

@@ -126,7 +126,7 @@ export function DealerForm({data,item,save}:Props){
   </form>;
 }
 
-export function Detail({data,item:d,edit}:{data:DirectoryData;item:Dealer;edit:()=>void}){
+export function Detail({data,item:d,edit}:{data:DirectoryData;item:Dealer;edit? :()=>void}){
   const rows=[
     ["Mã đại lý",d.code],["Trạng thái",status(d.is_active)],["Loại đại lý",typeLabel(d.dealer_type)],
     ["Nhóm",data.groups.find(g=>g.id===d.dealer_group_id)?.name],["Tên pháp lý",d.legal_name],["Mã số thuế",d.tax_code],
@@ -140,6 +140,6 @@ export function Detail({data,item:d,edit}:{data:DirectoryData;item:Dealer;edit:(
     {isDemo(d)&&<p className="demo-note">Đại lý mô phỏng · Không sử dụng thông tin này để liên hệ.</p>}
     <dl className="fields">{rows.map(([k,v])=><div key={k}><dt>{k}</dt><dd className="whitespace-pre-line">{v||"—"}</dd></div>)}</dl>
     <div className="future">{["Lịch sử đơn hàng","Công nợ","Chính sách giá"].map(t=><div key={t}>{t}<small>Chưa triển khai</small></div>)}</div>
-    <footer><Button className="primary" onClick={edit}><Pencil/>Chỉnh sửa</Button></footer>
+    {edit&&<footer><Button className="primary" onClick={edit}><Pencil/>Chỉnh sửa</Button></footer>}
   </>;
 }
