@@ -1,13 +1,33 @@
 import "client-only";
-import { createBrowserClient } from "@supabase/ssr";
+import { createClient as sdk } from "@supabase/supabase-js";
 import type { Database } from "./database.types";
 
 export function createClient() {
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim();
-  const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY?.trim();
-
-  if (!url) throw new Error("Missing NEXT_PUBLIC_SUPABASE_URL");
-  if (!key) throw new Error("Missing NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY");
-
-  return createBrowserClient<Database>(url, key);
+  const version = document.querySelector<HTMLElement>("[data-preview]")?.dataset.preview;
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL!;
+  return sdk<Database>(url, process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!, {
+    accessToken: async () => null,
+    global: {
+      async fetch(input, init) {
+        const request = new Request(input, init);
+        const target = new URL(request.url);
+        if (!version || target.origin !== new URL(url).origin) throw Error("Phiên không hợp lệ.");
+        const headers = new Headers(request.headers);
+        headers.delete("authorization");
+        headers.delete("apikey");
+        headers.set("x-tap-version", version);
+        headers.set("x-tap-method", request.method);
+        headers.set("x-tap-path", target.pathname + target.search);
+        const result = await fetch("/auth/data", {
+          method: "POST", headers, cache: "no-store", signal: request.signal,
+          body: request.body ? await request.arrayBuffer() : undefined,
+        });
+        if (result.headers.has("x-tap-expired")) {
+          window.location.reload();
+          throw Error("Phiên đã thay đổi.");
+        }
+        return result;
+      },
+    },
+  });
 }

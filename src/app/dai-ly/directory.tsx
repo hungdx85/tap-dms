@@ -17,7 +17,7 @@ const tabs=[
 ] as const;
 type Tab=typeof tabs[number]["key"];
 type Modal={kind:"edit"|"view"|"import"|"toggle";id?:string};
-export default function Directory(){
+export default function Directory({editable}:{editable:boolean}){
   const [data,setData]=useState<DirectoryData>();
   const [tab,setTab]=useState<Tab>("dealers");
   const [filter,setFilter]=useState(empty);
@@ -34,7 +34,7 @@ export default function Directory(){
   },[]);
   if(!data)return <section className="panel" role="status">{error||"Đang tải đại lý…"} {error&&<Button onClick={()=>location.reload()}>Thử lại</Button>}</section>;
 
-  function open(next?:Modal){setError("");setNotice("");setModal(next)}
+  function open(next?:Modal){if(next&&!editable&&next.kind!=="view")return;setError("");setNotice("");setModal(next)}
   function change(next:Partial<typeof empty>){setFilter({...filter,...next});setPage(1)}
   const save:Save=async task=>{
     if(busy)return;
@@ -66,8 +66,10 @@ export default function Directory(){
   function actions(id:string,active:boolean){
     return <div className="actions">
       {dealers&&<button title="Xem chi tiết" onClick={()=>open({kind:"view",id})}><Eye/></button>}
+      {editable&&<>
       <button title="Chỉnh sửa" onClick={()=>open({kind:"edit",id})}><Pencil/></button>
       <button title={active?"Ngừng hoạt động":"Kích hoạt"} onClick={()=>open({kind:"toggle",id})}><Power/></button>
+      </>}
     </div>;
   }
 
@@ -92,10 +94,10 @@ export default function Directory(){
       <div><h1>Đại lý</h1><p className="summary">{data.dealers.length} đại lý · <b>{active} hoạt động</b> · {data.dealers.length-active} ngừng hoạt động</p></div>
       <div className="buttons">
         {dealers&&<>
-          <Button variant="outline" onClick={()=>open({kind:"import"})}><Upload/>Nhập Excel</Button>
+          {editable&&<Button variant="outline" onClick={()=>open({kind:"import"})}><Upload/>Nhập Excel</Button>}
           <Button variant="outline" disabled={!rows.length} onClick={()=>download(data,rows).catch(()=>setError("Không xuất được tệp Excel."))}><Download/>Xuất Excel</Button>
         </>}
-        <Button className="primary" onClick={()=>open({kind:"edit"})}><Plus/>Thêm {label}</Button>
+        {editable&&<Button className="primary" onClick={()=>open({kind:"edit"})}><Plus/>Thêm {label}</Button>}
       </div>
     </div>
     <nav className="catalog-tabs">{tabs.map(({key,name,icon:Icon})=>
@@ -124,7 +126,7 @@ export default function Directory(){
           <thead><tr><th>Tên {label}</th><th>Mã</th><th>Mô tả</th><th>Đại lý</th><th>Trạng thái</th><th>Thao tác</th></tr></thead>
           <tbody>{directory.map(c=><tr key={c.id}>
 
-            <td><button className="font-semibold" onClick={()=>open({kind:"edit",id:c.id})}>{c.name}</button></td>
+            <td><button className="font-semibold" disabled={!editable} onClick={()=>open({kind:"edit",id:c.id})}>{c.name}</button></td>
             <td data-label="Mã">{c.code}</td><td data-label="Mô tả">{c.description||"—"}</td>
             <td data-label="Đại lý">{data.dealers.filter(d=>d.dealer_group_id===c.id).length}</td>
             <td><span className={"flag "+(c.is_active?"on":"")}>{c.is_active?"Hoạt động":"Tạm ngừng"}</span></td>
@@ -152,7 +154,7 @@ export default function Directory(){
           </div>
           <fieldset disabled={busy} className="min-w-0">
             {modal.kind==="import"&&<Importer data={data} save={save}/>}
-            {modal.kind==="view"&&dealer&&<Detail item={dealer} data={data} edit={()=>open({kind:"edit",id:dealer.id})}/>}
+            {modal.kind==="view"&&dealer&&<Detail item={dealer} data={data} edit={editable?()=>open({kind:"edit",id:dealer.id}):undefined}/>}
             {modal.kind==="edit"&&(tab==="dealers"?<DealerForm item={dealer} data={data} save={save}/>:<GroupForm item={data[tab].find(row=>row.id===modal.id)} save={save}/>)}
             {modal.kind==="toggle"&&selected&&<>
               <p>{selected.is_active?"Ngừng hoạt động":"Kích hoạt lại"} {label} này?</p>

@@ -1,17 +1,25 @@
+import Sales from "../_sales/sales";
+import "../san-pham/products.css";
+import "../_sales/sales.css";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { canVisit } from "@/lib/preview";
+import { notFound, redirect } from "next/navigation";
 import { ArrowLeft, Construction } from "lucide-react";
 import { Shell } from "@/components/shell";
 import { Button } from "@/components/ui/button";
 import { modules } from "@/lib/modules";
-import { requireUser } from "@/lib/access";
+import { requirePreview } from "@/lib/access";
 
 export default async function ModulePage({params}:PageProps<"/[module]">) {
   const { module: slug } = await params;
   const current = modules.find(item=>item.path === "/"+slug);
   if (!current) notFound();
-  const email = await requireUser();
-  return <Shell active={current.path} email={email}>
+  const preview = await requirePreview();
+  if (!canVisit(current.path, preview.role)) redirect("/");
+  if(slug==="bang-gia"||slug==="bao-gia"||slug==="don-hang"){
+    return <Shell active={current.path} preview={preview}><Sales key={slug} route={slug} account={preview}/></Shell>;
+  }
+  return <Shell active={current.path} preview={preview}>
     <h1>{current.name}</h1>
     <section className="panel mt-6 flex min-h-80 flex-col items-center justify-center gap-4 text-center">
       <Construction size={38} className="text-blue-600"/>
