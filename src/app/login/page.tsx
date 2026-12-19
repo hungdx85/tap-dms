@@ -2,6 +2,15 @@ import { Brand } from "@/components/brand";
 import { company } from "@/lib/company";
 import LoginForm from "./form";
 
+export const metadata = { title: "Đăng nhập | TAP DMS – Dealer Management System" };
+
+function LoginBrand() {
+  return <div>
+    <Brand/>
+    <p lang="en" className="mt-1 ml-[47px] text-sm">Dealer Management System</p>
+  </div>;
+}
+
 function DistributionArt() {
   return (
     <svg className="distribution" viewBox="0 0 600 340" aria-hidden="true">
@@ -38,20 +47,20 @@ function DistributionArt() {
 export default async function LoginPage({ searchParams }: PageProps<"/login">) {
   return <main className="login">
     <section className="intro">
-      <Brand/>
+      <LoginBrand/>
       <div className="pitch">
-        <h1>Quản lý phân phối<br/><span>trên một nền tảng.</span></h1>
-        <p>Theo dõi đơn hàng, sản phẩm và mạng lưới đại lý của TAP.</p>
+        <h1>Quản lý đại lý<br/><span>và đơn hàng</span></h1>
+        <p>Tra cứu sản phẩm, kiểm tra tồn kho và theo dõi đơn hàng của từng đại lý.</p>
       </div>
       <DistributionArt/>
-      <small>{company.international}<br/>{company.address} · {company.phone}</small>
+      <small>{company.name}<br/>{company.address}<br/>Điện thoại: {company.phone}</small>
     </section>
     <section className="login-panel">
       <div className="w-full max-w-[384px]">
-        <div className="mobile-brand"><Brand/></div>
-        <p className="mb-3 text-sm font-semibold text-blue-700">{company.name}</p>
+        <div className="mobile-brand"><LoginBrand/></div>
+        <p className="mb-3 text-sm font-semibold text-blue-700">Cổng nội bộ</p>
         <h2 className="text-3xl font-bold tracking-tight">Đăng nhập</h2>
-        <p className="mt-2 mb-8 text-[15px] text-slate-500">Sử dụng tài khoản TAP được cấp để tiếp tục.</p>
+        <p className="mt-2 mb-8 text-[15px] text-slate-500">Sử dụng tài khoản do Thiên An Phú cấp.</p>
         <LoginForm denied={Boolean((await searchParams).denied)}/>
       </div>
     </section>

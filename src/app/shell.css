@@ -7,7 +7,8 @@ button:disabled { cursor:wait }
 .brand b { color:#80aeff }
 .login { min-height:100dvh; display:grid; grid-template-columns: 48% 1fr }
 .intro { color:white; background:radial-gradient(ellipse at 65% 64%,#183f91,transparent 65%),#0b1b3b; display:flex; flex-direction:column; justify-content:space-between; padding:6vh 5vw; overflow:hidden }
-.pitch { margin-top:7vh }
+.login .intro { padding-block:4.5vh }
+.pitch { margin-top:4vh }
 .pitch h1 { font-size:clamp(32px,3.4vw,62px);font-weight:700;line-height:1.2;letter-spacing:-.04em }
 .pitch span { color:#8fbaff }
 .pitch p { color:#c6d6f5;line-height:1.6;max-width:355px;margin-top:18px;font-size:16px }
