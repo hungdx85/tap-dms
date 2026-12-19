@@ -1,7 +1,7 @@
 .portal {min-height:100dvh;background:#f4f7fb;font-size:14px;line-height:1.5;color:#132748;overflow-wrap:anywhere}
 .portal header {background:#0d2146;color:white}
 .portal nav,.portal main {width:min(1220px,94%);margin:auto}
-.portal nav,.portal nav a,.portal .line,.portal .pager,.portal .qty,.portal .buy,.portal .filters8,.portal .filters8 label,.portal .rail,.portal [role=status] {display:flex;align-items:center;gap:10px}
+.portal nav,.portal nav a,.portal .line,.portal .pager,.portal .qty,.portal .buy,.portal .filters8,.portal .filters8 label,.portal .rail,.portal a[role=status] {display:flex;align-items:center;gap:10px}
 .portal nav {gap:24px;min-height:76px}
 .portal nav a {font-weight:600;color:#d8e5ff;gap:7px;padding:10px 0}
 .portal nav a:first-child {margin-right:auto;color:white}
@@ -56,7 +56,7 @@
 .portal .dealer-login {display:grid;place-items:center;min-height:100dvh}
 .portal .dealer-login form {width:min(420px,100%);padding:32px;gap:18px}
 .portal .dealer-login h1 {margin:6px 0 -12px}
-.portal [role=alert],.portal [role=status] {position:sticky;top:10px;z-index:3;background:#12366d;color:white;border-radius:10px;padding:12px 16px;margin:10px 0}
+.portal [role=alert],.portal a[role=status] {position:sticky;top:10px;z-index:3;background:#12366d;color:white;border-radius:10px;padding:12px 16px;margin:10px 0}
 .portal [role=alert] {background:#9e2d32}
 .portal [role=alert] button {text-decoration:underline}
 @media(max-width:1150px){.portal .shelf {grid-template-columns:repeat(3,minmax(0,1fr))}}

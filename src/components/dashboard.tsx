@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "./navigation-link";
 import { useEffect, useState } from "react";
 import { Boxes, CircleCheckBig, ClipboardList, RefreshCw, ShoppingCart } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
