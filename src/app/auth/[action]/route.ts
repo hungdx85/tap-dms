@@ -84,7 +84,7 @@ export async function POST(request:NextRequest,context:RouteContext<"/auth/[acti
       const entry=credentials(data.session);
       let saved=false;
       try{
-        if(!(await identify(entry)))return reply(403,"Tài khoản chưa được cấp quyền xem thử.");
+        if(!(await identify(entry)))return reply(403,"Tài khoản này chưa có quyền truy cập hệ thống.");
         if(action==="login"){
           if(prior)await exclusive(handle,async vault=>{
             await Promise.all(vault.entries.map(revoke));

@@ -10,7 +10,7 @@ import { Button } from "@/components/ui/button";
 export default function LoginForm({ denied, version }: { denied: boolean; version?:string }) {
   const [visible,setVisible] = useState(false);
   const [pending,setPending] = useState(false);
-  const [error,setError] = useState(denied ? "Tài khoản chưa được cấp quyền xem thử." : "");
+  const [error,setError] = useState(denied ? "Tài khoản này chưa có quyền truy cập hệ thống." : "");
   return <form method="post" onSubmit={async event => {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
@@ -24,7 +24,7 @@ export default function LoginForm({ denied, version }: { denied: boolean; versio
     }
     setPending(false);
   }}>
-    <Label htmlFor="email">Email</Label>
+    <Label htmlFor="email">Địa chỉ email</Label>
     <div className="field"><Mail/><Input id="email" name="email" type="email" autoComplete="username" required placeholder="Nhập địa chỉ email"/></div>
     <Label htmlFor="password">Mật khẩu</Label>
     <div className="field"><LockKeyhole/><Input id="password" name="password" type={visible ? "text" : "password"} autoComplete="current-password" required placeholder="Nhập mật khẩu"/>
