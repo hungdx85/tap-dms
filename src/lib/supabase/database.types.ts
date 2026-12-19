@@ -93,6 +93,122 @@ export type Database = {
           },
         ]
       }
+      dealer_groups: {
+        Row: {
+          code: string
+          created_at: string
+          description: string | null
+          id: string
+          is_active: boolean
+          name: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          code: string
+          created_at?: string
+          description?: string | null
+          id?: string
+          is_active?: boolean
+          name: string
+          updated_at?: string
+        }
+        Update: {
+          code?: string
+          created_at?: string
+          description?: string | null
+          id?: string
+          is_active?: boolean
+          name?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      dealers: {
+        Row: {
+          address: string
+          code: string
+          contact_name: string | null
+          created_at: string
+          credit_limit: number | null
+          dealer_group_id: string | null
+          dealer_type: string
+          email: string | null
+          id: string
+          is_active: boolean
+          legal_name: string | null
+          name: string
+          notes: string | null
+          payment_term_days: number | null
+          phone: string | null
+          province: string
+          sales_rep_id: string
+          tax_code: string | null
+          updated_at: string
+          ward: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          address: string
+          code?: string
+          contact_name?: string | null
+          created_at?: string
+          credit_limit?: number | null
+          dealer_group_id?: string | null
+          dealer_type: string
+          email?: string | null
+          id?: string
+          is_active?: boolean
+          legal_name?: string | null
+          name: string
+          notes?: string | null
+          payment_term_days?: number | null
+          phone?: string | null
+          province: string
+          sales_rep_id: string
+          tax_code?: string | null
+          updated_at?: string
+          ward?: string | null
+        }
+        Update: {
+          address?: string
+          code?: string
+          contact_name?: string | null
+          created_at?: string
+          credit_limit?: number | null
+          dealer_group_id?: string | null
+          dealer_type?: string
+          email?: string | null
+          id?: string
+          is_active?: boolean
+          legal_name?: string | null
+          name?: string
+          notes?: string | null
+          payment_term_days?: number | null
+          phone?: string | null
+          province?: string
+          sales_rep_id?: string
+          tax_code?: string | null
+          updated_at?: string
+          ward?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "dealers_dealer_group_id_fkey"
+            columns: ["dealer_group_id"]
+            isOneToOne: false
+            referencedRelation: "dealer_groups"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "dealers_sales_rep_id_fkey"
+            columns: ["sales_rep_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       product_images: {
         Row: {
           created_at: string
@@ -204,6 +320,37 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      profiles: {
+        Row: {
+          created_at: string
+          email: string
+          full_name: string
+          id: string
+          is_active: boolean
+          phone: string | null
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          email: string
+          full_name: string
+          id: string
+          is_active?: boolean
+          phone?: string | null
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          email?: string
+          full_name?: string
+          id?: string
+          is_active?: boolean
+          phone?: string | null
+          updated_at?: string
+        }
+        Relationships: []
       }
       sku_counters: {
         Row: {
